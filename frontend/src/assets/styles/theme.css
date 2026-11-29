@@ -1,0 +1,472 @@
+/* =============================================================
+   CampusEats — theme.css
+   Fonts (Plus Jakarta Sans + Fraunces) are loaded in index.html.
+
+   Contents
+     1. Design tokens
+     2. Base typography
+     3. Utilities
+     4. Buttons
+     5. Navbar and brand
+     6. Footer
+     7. Hero
+     8. Home sections (perks bar, delivery banner)
+     9. Menu page and food cards
+    10. Reduced motion
+   ============================================================= */
+
+
+/* 1. DESIGN TOKENS
+   ------------------------------------------------------------- */
+:root {
+  /* Colours */
+  --ce-nav-green: #2ea817;   /* navbar. Use #1e8811 for WCAG AA contrast with white text */
+  --ce-green-700: #0f5a21;   /* brand green: headings, outlines */
+  --ce-green-900: #06380f;   /* deep green: footer, hero overlay, panels */
+  --ce-gold-500:  #e4b100;   /* accent: actions, highlights */
+  --ce-gold-600:  #c99b00;   /* accent hover */
+  --ce-cream-50:  #faf8f2;   /* page background */
+  --ce-sand-100:  #f1e9c6;   /* soft section background */
+  --ce-ink:       #14231a;   /* body text */
+
+  /* Fonts */
+  --font-sans:    "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  /* Bootstrap overrides */
+  --bs-body-bg: var(--ce-cream-50);
+  --bs-body-color: var(--ce-ink);
+  --bs-body-font-family: var(--font-sans);
+  --bs-primary: var(--ce-green-700);
+  --bs-primary-rgb: 15, 90, 33;
+  --bs-link-color: var(--ce-green-700);
+  --bs-border-radius: 0.75rem;
+}
+
+
+/* 2. BASE TYPOGRAPHY
+   ------------------------------------------------------------- */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  color: var(--ce-green-700);
+}
+
+
+/* 3. UTILITIES
+   ------------------------------------------------------------- */
+.bg-ce-green { background: var(--ce-green-700); color: #fff; }
+.bg-ce-deep  { background: var(--ce-green-900); color: #fff; }
+.bg-ce-sand  { background: var(--ce-sand-100); }
+.text-gold   { color: var(--ce-gold-500); }
+.gold-rule   { border-bottom: 4px solid var(--ce-gold-500); }
+
+.eyebrow {
+  letter-spacing: 0.2em; text-transform: uppercase;
+  font-size: 0.75rem; font-weight: 600; color: var(--ce-gold-500);
+}
+
+.icon-circle {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ce-sand-100); color: var(--ce-green-700); font-size: 1.5rem;
+}
+
+
+/* 4. BUTTONS
+   ------------------------------------------------------------- */
+.btn-ce {
+  --bs-btn-bg: var(--ce-gold-500);
+  --bs-btn-color: var(--ce-green-900);
+  --bs-btn-border-color: var(--ce-gold-500);
+  --bs-btn-hover-bg: var(--ce-gold-600);
+  --bs-btn-hover-border-color: var(--ce-gold-600);
+  --bs-btn-hover-color: var(--ce-green-900);
+  --bs-btn-active-bg: var(--ce-gold-600);
+  --bs-btn-active-color: var(--ce-green-900);
+  font-weight: 600; border-radius: 999px; padding: 0.6rem 1.4rem;
+}
+
+.btn-ce-outline {
+  --bs-btn-color: var(--ce-green-700);
+  --bs-btn-border-color: var(--ce-green-700);
+  --bs-btn-hover-bg: var(--ce-green-700);
+  --bs-btn-hover-color: #fff;
+  font-weight: 600; border-radius: 999px;
+}
+
+/* Smooth hover and press effects */
+.btn-ce, .btn-ce-outline, .btn-outline-light.rounded-pill {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease,
+              color 0.2s ease, border-color 0.2s ease;
+}
+.btn-ce:hover:not(:disabled) {
+  transform: translateY(-2px); box-shadow: 0 10px 22px rgba(228, 177, 0, 0.35);
+}
+.btn-ce-outline:hover, .btn-outline-light.rounded-pill:hover {
+  transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+}
+.btn-ce:active, .btn-ce-outline:active, .btn-outline-light.rounded-pill:active {
+  transform: translateY(0); box-shadow: none;
+}
+.btn .bi-arrow-right { display: inline-block; transition: transform 0.2s ease; }
+.btn:hover .bi-arrow-right { transform: translateX(4px); }
+
+
+/* 5. NAVBAR AND BRAND
+   ------------------------------------------------------------- */
+.ce-navbar {
+  background: var(--ce-nav-green);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Links as pills; the active page is gold */
+.navbar.navbar-dark .navbar-nav .nav-link,
+.navbar.navbar-dark .navbar-nav .dropdown-toggle {
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+}
+
+.navbar.navbar-dark .navbar-nav .nav-link:hover,
+.navbar.navbar-dark .navbar-nav .dropdown-toggle:hover {
+  color: var(--ce-gold-500) !important;
+}
+
+.navbar.navbar-dark .navbar-nav .nav-link.active,
+.navbar.navbar-dark .navbar-nav .nav-item.active > .nav-link,
+.navbar.navbar-dark .navbar-nav .nav-item.active > .dropdown-toggle {
+  background: var(--ce-gold-500) !important;
+  color: var(--ce-green-900) !important;
+}
+
+/* Menu dropdown */
+.ce-dropdown {
+  background: var(--ce-green-900); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem; padding: 0.5rem;
+}
+.ce-dropdown .dropdown-item { color: #fff; border-radius: 0.5rem; }
+.ce-dropdown .dropdown-item:hover { background: var(--ce-green-700); color: var(--ce-gold-500); }
+
+/* Brand lockup: logo tile + two-line wordmark */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: transform 0.2s ease;
+}
+
+.brand:hover .brand-mark {
+  transform: scale(1.04);
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.brand-sub {
+  margin-top: 0.2rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.brand:focus-visible {
+  outline: 3px solid var(--ce-gold-500);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* 6. FOOTER
+   ------------------------------------------------------------- */
+.footer-link { color: rgba(255, 255, 255, 0.75); text-decoration: none; }
+.footer-link:hover { color: var(--ce-gold-500); }
+
+
+/* 7. HERO
+   ------------------------------------------------------------- */
+.hero-photo {
+  position: relative; color: #fff; padding: 5rem 0 7rem;
+  background-color: var(--ce-green-900); background-size: cover; background-position: center;
+}
+.hero-photo::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(6, 56, 15, 0.88) 0%, rgba(6, 56, 15, 0.55) 45%, rgba(6, 56, 15, 0.15) 100%);
+}
+.hero-photo > .container { position: relative; }
+
+/* Menu Header Banner */
+.menu-banner {
+  position: relative;
+  background-color: #06380f;
+  background-image:
+    linear-gradient(90deg, rgba(6, 56, 15, 0.92) 0%, rgba(6, 56, 15, 0.52) 48%, rgba(6, 56, 15, 0.14) 100%),
+    url("../images/menu.jpg");
+  background-repeat: no-repeat;
+  background-position: right 35%;
+  background-size: 70% auto;
+}
+
+/* Tagline pill */
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%;
+  padding: 0.5rem 1.1rem; border-radius: 999px;
+  background: rgba(6, 56, 15, 0.55); border: 1px solid rgba(228, 177, 0, 0.45);
+  color: #f4dd57; font-weight: 700; font-size: 0.9rem;
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 576px) { .hero-tag { font-size: 0.78rem; } }
+
+/* Headline: crisp white sans + warm gold serif */
+.hero-title { margin: 1.25rem 0 1rem; line-height: 1.05; font-size: clamp(2.2rem, 5.6vw, 4.4rem); }
+.hero-line-1 {
+  display: block; font-family: var(--font-sans); font-weight: 800;
+  letter-spacing: -0.02em; color: #fff;
+}
+.hero-line-2 {
+  display: block; font-family: var(--font-display); font-style: italic; font-weight: 600;
+  font-optical-sizing: auto; color: var(--ce-gold-500);
+}
+.hero-lead { color: rgba(255, 255, 255, 0.88); }
+
+/* Floating "Free Delivery" stamp */
+.hero-stamp {
+  position: absolute; top: 0; right: 1rem; transform: rotate(-6deg);
+  background: var(--ce-green-900); border: 2px dashed var(--ce-gold-500);
+  border-radius: 0.75rem; padding: 0.6rem 1.1rem;
+  font-weight: 700; line-height: 1.2; text-align: center;
+  animation: stampFade 0.8s ease 0.7s both, stampFloat 4.5s ease-in-out infinite;
+}
+.hero-stamp span { display: block; color: var(--ce-gold-500); }
+@keyframes stampFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes stampFloat {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50%      { transform: translateY(-12px) rotate(-3deg); }
+}
+
+/* Entrance sequence: set the delay inline, e.g. style={{ "--d": "0.3s" }} */
+.hero-anim {
+  opacity: 0; animation: heroFadeUp 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* 8. HOME SECTIONS
+   ------------------------------------------------------------- */
+
+/* Perks bar overlapping the hero */
+.perks-bar {
+  position: relative; z-index: 2; margin-top: -3.5rem;
+  background: var(--ce-green-900); color: #fff;
+  border: 1px solid var(--ce-gold-500); border-radius: 1rem;
+  box-shadow: 0 12px 32px rgba(6, 56, 15, 0.3);
+}
+.perk { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; }
+.perk i { font-size: 1.9rem; color: var(--ce-gold-500); }
+.perk small { color: rgba(255, 255, 255, 0.75); }
+@media (min-width: 992px) {
+  .perk + .perk { border-left: 1px solid rgba(255, 255, 255, 0.18); }
+}
+
+/* Delivery banner with partial image (set --banner-img inline) */
+.delivery-banner {
+  position: relative; overflow: hidden; color: #fff; padding: 1.75rem 2rem;
+  background: linear-gradient(110deg, var(--ce-green-900) 60%, var(--ce-green-700));
+  border: 1px solid rgba(228, 177, 0, 0.35); border-radius: 1.5rem;
+}
+.delivery-banner::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 55%;
+  background-image: linear-gradient(rgba(6, 56, 15, 0.25), rgba(6, 56, 15, 0.25)), var(--banner-img);
+  background-size: cover; background-position: center;
+  -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 30%, transparent 100%);
+}
+.delivery-banner > .row { position: relative; z-index: 1; }
+.delivery-banner h3 { color: #fff; font-size: 1.25rem; }
+.delivery-banner h2 { color: var(--ce-gold-500); }
+.delivery-icon {
+  font-size: 3.5rem; color: var(--ce-gold-500);
+  padding-right: 1.5rem; border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+.delivery-checks li { margin-bottom: 0.35rem; }
+.delivery-checks i { color: var(--ce-gold-500); margin-right: 0.5rem; }
+@media (max-width: 991.98px) {
+  .delivery-banner::before { width: 100%; opacity: 0.18; -webkit-mask-image: none; mask-image: none; }
+}
+
+
+/* 9. MENU PAGE AND FOOD CARDS
+   ------------------------------------------------------------- */
+
+/* Sticky filter bar (top = navbar height) */
+.filter-bar {
+  position: sticky; top: 62px; z-index: 10; background: var(--ce-cream-50);
+  border-bottom: 1px solid rgba(6, 56, 15, 0.08);
+}
+.pill-row {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pill-row::-webkit-scrollbar {
+  display: none;
+}
+
+.pill {
+  border: 1px solid var(--ce-green-700);
+  color: var(--ce-green-700);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.35rem 0.78rem;
+  font-weight: 600;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.pill:hover { background: var(--ce-sand-100); }
+.pill.active { background: var(--ce-green-700); color: #fff; }
+.pill:focus-visible { outline: 3px solid var(--ce-gold-500); outline-offset: 2px; }
+
+/* Food card */
+.food-card {
+  border: 1px solid rgba(6, 56, 15, 0.08);
+  border-radius: 1.15rem;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(6, 56, 15, 0.06);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.food-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(6, 56, 15, 0.12);
+  border-color: rgba(6, 56, 15, 0.2);
+}
+
+.food-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.food-img-wrap img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.food-card:hover .food-img-wrap img {
+  transform: scale(1.04);
+}
+
+.food-img-placeholder {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--ce-sand-100);
+  color: var(--ce-green-700);
+  font-size: 2.5rem;
+}
+
+/* Sleek translucent Customisable badge */
+.food-badges {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.food-badges .badge {
+  background: rgba(15, 23, 42, 0.78) !important;
+  backdrop-filter: blur(6px);
+  color: var(--ce-gold-500) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Modern Food Card Typography */
+.food-card h5,
+.food-card .card-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.food-card p,
+.food-card .card-text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.price {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--ce-green-700);
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #ece8da 25%, #f6f3ea 37%, #ece8da 63%);
+  background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+
+/* 10. REDUCED MOTION
+   ------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim, .hero-stamp { animation: none; opacity: 1; }
+  .skeleton { animation: none; }
+  .btn, .btn .bi-arrow-right, .food-card { transition: none; }
+  .btn:hover, .food-card:hover { transform: none; }
+}
