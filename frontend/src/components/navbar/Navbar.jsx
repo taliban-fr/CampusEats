@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { getCategories } from "../../services/api";
 import Brand from "../common/Brand";
+import { useAuth } from "../../hooks/useAuth";
+import AccountMenu from "./AccountMenu";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);          // mobile menu
@@ -11,6 +13,7 @@ export default function Navbar() {
   const location = useLocation();
   const cartCount = 0; // will come from CartContext later
   const onMenu = location.pathname.startsWith("/menu");
+  const { user, loading } = useAuth();
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => {});
@@ -80,9 +83,15 @@ export default function Navbar() {
           </ul>
 
           <div className="d-flex gap-2 mt-3 mt-lg-0">
-            <Link to="/login" className="btn btn-outline-light rounded-pill d-flex align-items-center gap-2">
-              <i className="bi bi-person-circle" /> Log in
-            </Link>
+              {loading ? (
+              <span className="btn rounded-pill invisible">Log in</span>
+            ) : user ? (
+              <AccountMenu />
+            ) : (
+              <Link to="/login" className="btn btn-outline-light rounded-pill d-flex align-items-center gap-2">
+                <i className="bi bi-person-circle" /> Log in
+              </Link>
+            )}
             <Link to="/cart" className="btn btn-ce d-flex align-items-center gap-2">
               <i className="bi bi-cart3" /> Cart ({cartCount})
             </Link>

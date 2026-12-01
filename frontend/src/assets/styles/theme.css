@@ -141,10 +141,9 @@ h1, h2, h3, .font-display {
 }
 
 /* Menu dropdown */
-.ce-dropdown {
-  background: var(--ce-green-900); border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.75rem; padding: 0.5rem;
-}
+.ce-dropdown { top: 100%; margin-top: 0.4rem; min-width: 12rem; }
+.ce-dropdown.dropdown-menu-end { right: 0; left: auto; }
+
 .ce-dropdown .dropdown-item { color: #fff; border-radius: 0.5rem; }
 .ce-dropdown .dropdown-item:hover { background: var(--ce-green-700); color: var(--ce-gold-500); }
 
@@ -461,6 +460,17 @@ h1, h2, h3, .font-display {
 }
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 
+/* AUTH PAGES AND FORMS
+   ------------------------------------------------------------- */
+.auth-card {
+  max-width: 480px; background: #fff; border-radius: 1.25rem; padding: 2rem;
+  box-shadow: 0 12px 32px rgba(6, 56, 15, 0.1);
+}
+.auth-card--wide { max-width: 640px; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--ce-green-700);
+  box-shadow: 0 0 0 0.25rem rgba(15, 90, 33, 0.2);
+}
 
 /* 10. REDUCED MOTION
    ------------------------------------------------------------- */
