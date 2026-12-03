@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import Field from "../../components/common/Field";
 import { useAuth } from "../../hooks/useAuth";
 import { errorMessage } from "../../services/api";
+import AuthShell from "./AuthShell";
 
 export default function Login() {
   const { user, loading, login } = useAuth();
@@ -23,7 +24,7 @@ export default function Login() {
     setBusy(true);
     setError("");
     try {
-      await login(form.email, form.password);   // the <Navigate> above takes over once user is set
+      await login(form.email, form.password);
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -31,27 +32,42 @@ export default function Login() {
   }
 
   return (
-    <div className="container py-5">
-      <div className="auth-card mx-auto">
-        <h1 className="h3 mb-1">Welcome back</h1>
-        <p className="text-muted">Log in to order and follow your meals.</p>
+    <AuthShell title="Welcome back" subtitle="Log in to order and follow your meals.">
+      {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
 
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <form onSubmit={onSubmit}>
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@students.dkut.ac.ke"
+          value={form.email}
+          onChange={set("email")}
+          required
+        />
 
-        <form onSubmit={onSubmit}>
-          <Field id="email" label="Email" type="email" autoComplete="email"
-                 value={form.email} onChange={set("email")} required />
-          <Field id="password" label="Password" type="password" autoComplete="current-password"
-                 value={form.password} onChange={set("password")} required />
-          <button className="btn btn-ce w-100" disabled={busy}>
-            {busy ? "Logging in..." : "Log in"}
-          </button>
-        </form>
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={form.password}
+          onChange={set("password")}
+          required
+        />
 
-        <p className="text-center mt-3 mb-0">
-          New here? <Link to="/register" state={location.state}>Create an account</Link>
-        </p>
-      </div>
-    </div>
+        <button className="btn btn-ce w-100 py-2 mt-2 fw-bold" disabled={busy}>
+          {busy ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+
+      <p className="text-center text-muted small mt-4 mb-0">
+        New here?{" "}
+        <Link to="/register" state={location.state} className="auth-link">
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

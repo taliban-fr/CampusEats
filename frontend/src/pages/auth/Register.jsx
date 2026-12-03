@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import Field from "../../components/common/Field";
 import { useAuth } from "../../hooks/useAuth";
 import { errorMessage } from "../../services/api";
+import AuthShell from "./AuthShell";
 
 const empty = {
   first_name: "", last_name: "", email: "", phone: "",
@@ -44,63 +45,81 @@ export default function Register() {
   }
 
   return (
-    <div className="container py-5">
-      <div className="auth-card auth-card--wide mx-auto">
-        <h1 className="h3 mb-1">Create your account</h1>
-        <p className="text-muted">One account for ordering, delivery and order history.</p>
+    <AuthShell
+      title="Create your account"
+      subtitle="One account for ordering, delivery and order history."
+      wide
+    >
+      {formError && <div className="alert alert-danger py-2 small" role="alert">{formError}</div>}
 
-        {formError && <div className="alert alert-danger" role="alert">{formError}</div>}
-
-        <form onSubmit={onSubmit}>
-          <div className="row">
-            <div className="col-md-6">
-              <Field id="first_name" label="First name" autoComplete="given-name"
-                     value={form.first_name} onChange={set("first_name")} error={err("first_name")} required />
-            </div>
-            <div className="col-md-6">
-              <Field id="last_name" label="Last name" autoComplete="family-name"
-                     value={form.last_name} onChange={set("last_name")} error={err("last_name")} required />
-            </div>
+      <form onSubmit={onSubmit}>
+        {/* Row 1: First & Last Name */}
+        <div className="row g-2">
+          <div className="col-md-6">
+            <Field id="first_name" label="First name" autoComplete="given-name"
+                   value={form.first_name} onChange={set("first_name")} error={err("first_name")} required />
           </div>
-
-          <Field id="email" label="Email" type="email" autoComplete="email"
-                 value={form.email} onChange={set("email")} error={err("email")} required />
-
-          <Field id="phone" label="Phone (for M-Pesa and delivery)" type="tel" autoComplete="tel"
-                 placeholder="0712 345 678" hint="We use this for M-Pesa payment prompts and delivery."
-                 value={form.phone} onChange={set("phone")} error={err("phone")} required />
-
-          <div className="row">
-            <div className="col-md-6 mb-3">
-              <label htmlFor="customer_type" className="form-label fw-semibold">I am a</label>
-              <select id="customer_type" className="form-select"
-                      value={form.customer_type} onChange={set("customer_type")}>
-                <option value="student">Student</option>
-                <option value="lecturer">Lecturer / staff</option>
-                <option value="visitor">Visitor</option>
-              </select>
-            </div>
-            <div className="col-md-6">
-              <Field id="institution_id" label="Student / staff number (optional)"
-                     value={form.institution_id} onChange={set("institution_id")} error={err("institution_id")} />
-            </div>
+          <div className="col-md-6">
+            <Field id="last_name" label="Last name" autoComplete="family-name"
+                   value={form.last_name} onChange={set("last_name")} error={err("last_name")} required />
           </div>
+        </div>
 
-          <Field id="password" label="Password" type="password" autoComplete="new-password"
-                 hint="At least 8 characters. Avoid common or all-number passwords."
-                 value={form.password} onChange={set("password")} error={err("password")} required />
-          <Field id="confirm" label="Confirm password" type="password" autoComplete="new-password"
-                 value={form.confirm} onChange={set("confirm")} error={err("confirm")} required />
+        {/* Row 2: Email & Phone */}
+        <div className="row g-2">
+          <div className="col-md-6">
+            <Field id="email" label="Email" type="email" autoComplete="email"
+                   placeholder="you@students.dkut.ac.ke"
+                   value={form.email} onChange={set("email")} error={err("email")} required />
+          </div>
+          <div className="col-md-6">
+            <Field id="phone" label="Phone (M-Pesa & delivery)" type="tel" autoComplete="tel"
+                   placeholder="0712 345 678" hint="Used for M-Pesa prompts & delivery."
+                   value={form.phone} onChange={set("phone")} error={err("phone")} required />
+          </div>
+        </div>
 
-          <button className="btn btn-ce w-100" disabled={busy}>
-            {busy ? "Creating account..." : "Create account"}
-          </button>
-        </form>
+        {/* Row 3: Role & Student/Staff Number */}
+        <div className="row g-2">
+          <div className="col-md-6 mb-3">
+            <label htmlFor="customer_type" className="form-label fw-semibold">I am a</label>
+            <select id="customer_type" className="form-select"
+                    value={form.customer_type} onChange={set("customer_type")}>
+              <option value="student">Student</option>
+              <option value="lecturer">Lecturer / staff</option>
+              <option value="visitor">Visitor</option>
+            </select>
+          </div>
+          <div className="col-md-6">
+            <Field id="institution_id" label="Student / staff number (optional)"
+                   value={form.institution_id} onChange={set("institution_id")} error={err("institution_id")} />
+          </div>
+        </div>
 
-        <p className="text-center mt-3 mb-0">
-          Already registered? <Link to="/login" state={location.state}>Log in</Link>
-        </p>
-      </div>
-    </div>
+        {/* Row 4: Password & Confirm Password */}
+        <div className="row g-2">
+          <div className="col-md-6">
+            <Field id="password" label="Password" type="password" autoComplete="new-password"
+                   hint="Min 8 chars, not all numbers."
+                   value={form.password} onChange={set("password")} error={err("password")} required />
+          </div>
+          <div className="col-md-6">
+            <Field id="confirm" label="Confirm password" type="password" autoComplete="new-password"
+                   value={form.confirm} onChange={set("confirm")} error={err("confirm")} required />
+          </div>
+        </div>
+
+        <button className="btn btn-ce w-100 py-2 mt-1 fw-bold" disabled={busy}>
+          {busy ? "Creating account..." : "Create account"}
+        </button>
+      </form>
+
+      <p className="text-center text-muted small mt-3 mb-0">
+        Already registered?{" "}
+        <Link to="/login" state={location.state} className="auth-link">
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

@@ -140,12 +140,77 @@ h1, h2, h3, .font-display {
   color: var(--ce-green-900) !important;
 }
 
-/* Menu dropdown */
-.ce-dropdown { top: 100%; margin-top: 0.4rem; min-width: 12rem; }
-.ce-dropdown.dropdown-menu-end { right: 0; left: auto; }
+/* Menu & Account dropdowns */
+.ce-dropdown {
+  top: 100%;
+  margin-top: 0.5rem;
+  min-width: 13rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(6, 56, 15, 0.12);
+  border-radius: 0.85rem;
+  padding: 0.45rem;
+  box-shadow: 0 14px 32px rgba(6, 56, 15, 0.16);
+}
 
-.ce-dropdown .dropdown-item { color: #fff; border-radius: 0.5rem; }
-.ce-dropdown .dropdown-item:hover { background: var(--ce-green-700); color: var(--ce-gold-500); }
+.ce-dropdown.dropdown-menu-end {
+  right: 0;
+  left: auto;
+}
+
+.ce-dropdown .dropdown-item {
+  color: #0f172a;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 0.55rem;
+  padding: 0.5rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ce-dropdown .dropdown-item:hover,
+.ce-dropdown .dropdown-item:focus {
+  background-color: #eaf4ec;
+  color: var(--ce-green-900);
+}
+
+.ce-dropdown .dropdown-item.text-danger:hover,
+.ce-dropdown .dropdown-item.text-danger:focus {
+  background-color: #fef2f2;
+  color: #dc2626 !important;
+}
+
+.ce-dropdown .dropdown-divider {
+  margin: 0.35rem 0;
+  border-color: rgba(6, 56, 15, 0.08);
+}
+
+/* Smooth Chevron Rotation & Dropdown Reveal */
+.ce-chevron {
+  display: inline-block;
+  transition: transform 0.22s ease;
+}
+
+.ce-chevron.open {
+  transform: rotate(180deg);
+}
+
+@keyframes ceDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ce-dropdown.show {
+  animation: ceDropdownIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
 
 /* Brand lockup: logo tile + two-line wordmark */
 .brand {
@@ -460,16 +525,157 @@ h1, h2, h3, .font-display {
 }
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 
-/* AUTH PAGES AND FORMS
-   ------------------------------------------------------------- */
-.auth-card {
-  max-width: 480px; background: #fff; border-radius: 1.25rem; padding: 2rem;
-  box-shadow: 0 12px 32px rgba(6, 56, 15, 0.1);
+/* AUTH PAGES AND FORMS */
+.auth-page {
+  background: #f4f7f4;
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
 }
-.auth-card--wide { max-width: 640px; }
-.form-control:focus, .form-select:focus {
+
+.auth-shell {
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: #ffffff;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  border: 1px solid rgba(6, 56, 15, 0.08);
+  box-shadow: 0 18px 40px rgba(6, 56, 15, 0.08);
+}
+
+.auth-shell--wide {
+  max-width: 980px;
+}
+
+/* Compact sizing for Register page so it fits with Navbar & Footer */
+.auth-shell--wide {
+  max-width: 880px;
+}
+
+.auth-shell--wide .auth-aside {
+  padding: 1.5rem 1.75rem;
+}
+
+.auth-shell--wide .auth-body {
+  padding: 1.35rem 1.75rem;
+}
+
+.auth-shell--wide .auth-heading {
+  font-size: 1.35rem;
+}
+
+.auth-shell--wide .auth-body > p.text-muted {
+  font-size: 0.86rem;
+  margin-bottom: 0.85rem !important;
+}
+
+.auth-shell--wide .mb-3 {
+  margin-bottom: 0.55rem !important;
+}
+
+.auth-shell--wide .mb-4 {
+  margin-bottom: 0.75rem !important;
+}
+
+.auth-shell--wide .form-label {
+  font-size: 0.82rem;
+  margin-bottom: 0.2rem;
+}
+
+.auth-shell--wide .form-control,
+.auth-shell--wide .form-select {
+  padding: 0.42rem 0.8rem;
+  font-size: 0.88rem;
+  border-radius: 0.65rem;
+}
+
+.auth-shell--wide .form-text,
+.auth-shell--wide .invalid-feedback {
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+
+@media (min-width: 992px) {
+  .auth-shell {
+    grid-template-columns: 340px 1fr;
+  }
+}
+
+.auth-aside {
+  padding: 2.25rem;
+  background:
+    linear-gradient(165deg, rgba(6, 56, 15, 0.94) 0%, rgba(13, 79, 36, 0.88) 100%),
+    url("../images/hero.jpg") center/cover no-repeat;
+}
+
+.auth-logo-tile {
+  width: 40px;
+  height: 40px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 3px;
+  display: grid;
+  place-items: center;
+}
+
+.auth-logo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.auth-body {
+  padding: 2.25rem;
+}
+
+.auth-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.auth-body .form-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.auth-body .form-control,
+.auth-body .form-select {
+  border-radius: 0.75rem;
+  border: 1.5px solid #cbd5e1;
+  padding: 0.65rem 0.95rem;
+  font-size: 0.95rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
   border-color: var(--ce-green-700);
-  box-shadow: 0 0 0 0.25rem rgba(15, 90, 33, 0.2);
+  box-shadow: 0 0 0 0.22rem rgba(15, 90, 33, 0.15);
+}
+
+.auth-link {
+  color: var(--ce-green-700);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+  color: var(--ce-green-900);
+}
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none !important;
+}
+
+.password-masked {
+  -webkit-text-security: disc;
 }
 
 /* 10. REDUCED MOTION

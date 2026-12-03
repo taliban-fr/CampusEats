@@ -33,17 +33,26 @@ export default function AccountMenu() {
       >
         <i className="bi bi-person-circle" />
         {user.first_name || "Account"}
-        <i className="bi bi-chevron-down small" />
+        <i className={`bi bi-chevron-down small ce-chevron ${open ? "open" : ""}`} />
       </button>
-      <ul className={`dropdown-menu dropdown-menu-end ce-dropdown ${open ? "show" : ""}`}>
-        <li>
-          <Link className="dropdown-item" to="/account" onClick={() => setOpen(false)}>My account</Link>
-        </li>
-        <li><hr className="dropdown-divider" /></li>
-        <li>
-          <button type="button" className="dropdown-item" onClick={handleLogout}>Log out</button>
-        </li>
-      </ul>
+        <ul className={`dropdown-menu dropdown-menu-end ce-dropdown ${open ? "show" : ""}`}>
+          <li className="px-3 py-1">
+            <div className="fw-bold small text-dark">{user.first_name} {user.last_name}</div>
+            <div className="text-muted" style={{ fontSize: "0.75rem" }}>{user.email}</div>
+          </li>
+          <li><hr className="dropdown-divider" /></li>
+          <li>
+            <Link className="dropdown-item" to="/account" onClick={() => setOpen(false)}>
+              <i className="bi bi-person" /> My account
+            </Link>
+          </li>
+          <li><hr className="dropdown-divider" /></li>
+          <li>
+            <button type="button" className="dropdown-item text-danger" onClick={handleLogout}>
+              <i className="bi bi-box-arrow-right" /> Log out
+            </button>
+          </li>
+        </ul>
     </div>
   );
 }

@@ -62,10 +62,15 @@ export default function Navbar() {
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen(!menuOpen)}
               >
-                Menu <i className="bi bi-chevron-down small ms-1" />
+                Menu <i className={`bi bi-chevron-down small ms-1 ce-chevron ${menuOpen ? "open" : ""}`} />
               </button>
               <ul className={`dropdown-menu ce-dropdown ${menuOpen ? "show" : ""}`}>
-                <li><Link className="dropdown-item" to="/menu">All meals</Link></li>
+                <li>
+                  <Link className="dropdown-item" to="/menu">
+                    <i className="bi bi-grid" /> All meals
+                  </Link>
+                </li>
+                {categories.length > 0 && <li><hr className="dropdown-divider" /></li>}
                 {categories.map((c) => (
                   <li key={c.id}>
                     <Link className="dropdown-item" to={`/menu?category=${c.id}`}>{c.name}</Link>
