@@ -4,6 +4,7 @@ import { getCategories } from "../../services/api";
 import Brand from "../common/Brand";
 import { useAuth } from "../../hooks/useAuth";
 import AccountMenu from "./AccountMenu";
+import { useCart } from "../../hooks/useCart";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);          // mobile menu
@@ -11,7 +12,7 @@ export default function Navbar() {
   const [categories, setCategories] = useState([]);
   const dropdownRef = useRef(null);
   const location = useLocation();
-  const cartCount = 0; // will come from CartContext later
+  const { count: cartCount } = useCart();
   const onMenu = location.pathname.startsWith("/menu");
   const { user, loading } = useAuth();
 

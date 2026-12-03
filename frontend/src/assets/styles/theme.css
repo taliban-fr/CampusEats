@@ -678,6 +678,55 @@ input[type="password"]::-ms-clear {
   -webkit-text-security: disc;
 }
 
+/* 10. CART AND ITEM MODAL
+   ------------------------------------------------------------- */
+.btn-link-plain { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; }
+.btn-link-plain:hover:not(:disabled) { text-decoration: underline; }
+.food-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.food-open:disabled, .btn-link-plain:disabled { cursor: default; }
+.food-open:focus-visible, .btn-link-plain:focus-visible { outline: 3px solid var(--ce-gold-500); outline-offset: 2px; }
+
+.qty-stepper {
+  display: inline-flex; align-items: center; overflow: hidden;
+  border: 1px solid var(--ce-green-700); border-radius: 999px;
+}
+.qty-stepper .btn { border: 0; border-radius: 0; color: var(--ce-green-700); padding: 0.25rem 0.7rem; }
+.qty-stepper .btn:hover:not(:disabled) { background: var(--ce-sand-100); }
+.qty-value { min-width: 2.2rem; text-align: center; font-weight: 700; }
+
+.ce-modal { border: 0; border-radius: 1.25rem; overflow: hidden; }
+.ce-modal .modal-header { border-bottom: 0; }
+.ce-modal .modal-footer { border-top: 0; background: var(--ce-cream-50); }
+.modal-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.75rem; }
+.option-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.6rem 0.9rem; margin-bottom: 0.5rem; cursor: pointer;
+  border: 1px solid rgba(6, 56, 15, 0.15); border-radius: 0.75rem;
+}
+.option-row:has(input:checked) { border-color: var(--ce-green-700); background: var(--ce-sand-100); }
+.form-check-input:checked { background-color: var(--ce-green-700); border-color: var(--ce-green-700); }
+
+.cart-line {
+  display: flex; gap: 1rem; padding: 1rem; margin-bottom: 1rem;
+  background: #fff; border-radius: 1rem; box-shadow: 0 6px 20px rgba(6, 56, 15, 0.06);
+}
+.cart-thumb {
+  width: 84px; height: 84px; flex-shrink: 0; object-fit: cover;
+  border-radius: 0.75rem; background: var(--ce-sand-100);
+}
+.summary-card {
+  position: sticky; top: 88px; padding: 1.5rem; background: #fff;
+  border-radius: 1.25rem; box-shadow: 0 12px 32px rgba(6, 56, 15, 0.1);
+}
+
+.cart-toast-wrap { position: fixed; right: 1rem; bottom: 1rem; z-index: 1080; }
+.cart-toast {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+  background: var(--ce-green-900); color: #fff; border-radius: 0.9rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); animation: heroFadeUp 0.3s ease both;
+}
+.cart-toast-link { color: var(--ce-gold-500); font-weight: 700; text-decoration: none; }
+
 /* 10. REDUCED MOTION
    ------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
