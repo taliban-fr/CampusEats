@@ -203,7 +203,7 @@ export default function Home() {
           <div className="delivery-banner" style={{ "--banner-img": `url(${deliveryImg})` }}>
           <div className="row align-items-center g-4">
             <div className="col-lg-5 d-flex align-items-center gap-4">
-              <i className="bi bi-truck delivery-icon" />
+              <i className="bi bi-bicycle delivery-icon" />
               <div>
                 <h3 className="mb-0">Craving something?</h3>
                 <h2 className="display-6 fw-bold mb-0" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
