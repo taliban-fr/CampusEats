@@ -13,9 +13,34 @@ const perks = [
 ];
 
 const steps = [
-  ["bi-search", "1. Pick your meal", "Browse the menu and customise your order."],
-  ["bi-geo-alt", "2. Collect or get it delivered", "Choose cafeteria collection or free delivery to your residence."],
-  ["bi-phone", "3. Pay and track", "Pay with M-Pesa or cash and follow your order's progress."],
+  {
+    num: "STEP 01",
+    icon: "bi-person-plus",
+    title: "Create an account",
+    text: "Sign up in seconds with your campus email and M-Pesa phone number—or log in if you already have one.",
+    to: "/register",
+    cta: "Sign up now",
+  },
+  {
+    num: "STEP 02",
+    icon: "bi-search",
+    title: "Pick your meal",
+    text: "Browse today’s fresh campus cafeteria menu, filter by category, and customise your order.",
+    to: "/menu",
+    cta: "Browse menu",
+  },
+  {
+    num: "STEP 03",
+    icon: "bi-geo-alt",
+    title: "Collect or get it delivered",
+    text: "Choose quick counter collection or enjoy free delivery straight to your campus residence.",
+  },
+  {
+    num: "STEP 04",
+    icon: "bi-phone",
+    title: "Pay and track",
+    text: "Pay securely via M-Pesa or cash and follow your meal’s preparation status in real time.",
+  },
 ];
 
 const deliveryPoints = [
@@ -96,7 +121,9 @@ export default function Home() {
         <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
           <div>
             <p className="eyebrow mb-1">Our menu</p>
-            <h2 className="mb-1">Popular Menu</h2>
+            <h2 className="fw-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif"}}>
+              Popular Menu
+            </h2>
             <p className="text-muted mb-0">Delicious meals, crafted with care.</p>
           </div>
           <Link to="/menu" className="btn btn-ce-outline">
@@ -125,20 +152,50 @@ export default function Home() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how-it-works" className="bg-ce-sand py-5">
-        <div className="container">
-          <p className="eyebrow mb-1">Simple as 1-2-3</p>
-          <h2 className="mb-4">How it works</h2>
-          <div className="row g-4">
-            {steps.map(([icon, title, text]) => (
-              <div className="col-md-4" key={title}>
-                <div className="icon-circle bg-white mb-3"><i className={`bi ${icon}`} /></div>
-                <h5 className="fw-bold">{title}</h5>
-                <p className="text-muted mb-0">{text}</p>
-              </div>
-            ))}
-          </div>
+      <section id="how-it-works" className="container py-5">
+        <div className="text-center mx-auto mb-5" style={{ maxWidth: "560px" }}>
+          <p className="eyebrow mb-1" style={{ color: "var(--ce-green-700)" }}>Simple as 1 · 2 · 3 · 4</p>
+          <h2 className="fw-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: "-0.02em", color: "#0f172a" }}>
+            How it works
+          </h2>
+          <p className="text-muted mb-0">
+            From sign-up to campus delivery in four quick steps.
+          </p>
         </div>
+
+        <div className="row g-4">
+        {steps.map((s) => {
+          const content = (
+            <>
+              <div className="step-header">
+                <div className="icon-circle mb-0">
+                  <i className={`bi ${s.icon}`} />
+                </div>
+                <span className="step-number">{s.num}</span>
+              </div>
+              <h5 className="step-title">{s.title}</h5>
+              <p className="step-desc">{s.text}</p>
+              {s.cta && (
+                <span className="d-inline-flex align-items-center gap-1 mt-3 small fw-bold" style={{ color: "var(--ce-green-700)" }}>
+                  {s.cta} <i className="bi bi-arrow-right" />
+                </span>
+              )}
+            </>
+          );
+
+          return (
+            <div className="col-md-6 col-lg-3" key={s.num}>
+              {s.to ? (
+                <Link to={s.to} className="step-card d-flex flex-column text-decoration-none">
+                  {content}
+                </Link>
+              ) : (
+                <div className="step-card d-flex flex-column">{content}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
       </section>
 
       {/* DELIVERY BANNER */}
@@ -149,7 +206,9 @@ export default function Home() {
               <i className="bi bi-truck delivery-icon" />
               <div>
                 <h3 className="mb-0">Craving something?</h3>
-                <h2 className="display-6 fw-bold mb-0">We'll deliver it.</h2>
+                <h2 className="display-6 fw-bold mb-0" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  We'll deliver it.
+                </h2>
               </div>
             </div>
             <div className="col-lg-4">
