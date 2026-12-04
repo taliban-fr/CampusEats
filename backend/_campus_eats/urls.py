@@ -23,4 +23,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/menu/", include("apps.menu.urls")),
     path("api/v1/auth/", include("apps.accounts.urls")),
+    path("api/v1/orders/", include("apps.orders.urls")),
+    path("api/v1/delivery/", include("apps.delivery.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

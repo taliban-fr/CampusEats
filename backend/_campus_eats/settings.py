@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     "django_filters",
     "apps.accounts",
     "apps.menu",
+    "apps.orders",
+    "apps.delivery",
 ]
 
 MIDDLEWARE = [
@@ -148,7 +150,8 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticatedOrReadOnly"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "register": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "register": "10/hour", "order_create": "30/hour"},
+    
 }
 
 MEDIA_URL = "/media/"
@@ -160,3 +163,11 @@ CSRF_TRUSTED_ORIGINS = ["http://localhost:5173"]
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+import sys
+
+if "test" in sys.argv:
+    # Fast, weak hashing for the test run only. Never applies to the real server.
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

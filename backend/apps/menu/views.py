@@ -1,6 +1,8 @@
-from rest_framework import viewsets, filters
+from django.db.models import Prefetch
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import FoodCategory, FoodItem
+from rest_framework import filters, viewsets
+
+from .models import CustomizationOption, FoodCategory, FoodItem
 from .serializers import FoodCategorySerializer, FoodItemSerializer
 
 
@@ -10,8 +12,13 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class FoodItemViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = (FoodItem.objects.filter(category__is_active=True)
-                .select_related("category").prefetch_related("options"))
+    queryset = (
+        FoodItem.objects.filter(category__is_active=True)
+        .select_related("category")
+        .prefetch_related(
+            Prefetch("options", queryset=CustomizationOption.objects.filter(is_available=True))
+        )
+    )
     serializer_class = FoodItemSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["category", "is_available"]
