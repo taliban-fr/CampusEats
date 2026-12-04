@@ -41,6 +41,9 @@ export default function AccountMenu() {
             <div className="text-muted" style={{ fontSize: "0.75rem" }}>{user.email}</div>
           </li>
           <li><hr className="dropdown-divider" /></li>
+        <li>
+          <Link className="dropdown-item" to="/account/orders" onClick={() => setOpen(false)}>My orders</Link>
+        </li>
           <li>
             <Link className="dropdown-item" to="/account" onClick={() => setOpen(false)}>
               <i className="bi bi-person" /> My account

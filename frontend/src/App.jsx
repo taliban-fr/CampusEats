@@ -11,6 +11,9 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Cart from "./pages/customer/Cart";
 import ComingSoon, { NotFound } from "./pages/public/ComingSoon";
+import Checkout from "./pages/customer/Checkout";
+import OrderDetail from "./pages/customer/OrderDetail";
+import MyOrders from "./pages/customer/MyOrders";
 
 export default function App() {
   return (
@@ -28,8 +31,10 @@ export default function App() {
               <Route path="/cart" element={<Cart />} />
 
               <Route element={<RequireAuth />}>
-                <Route path="/checkout" element={<ComingSoon title="Checkout" />} />
+                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/orders/:reference" element={<OrderDetail />} />
                 <Route path="/account" element={<ComingSoon title="My account" />} />
+                <Route path="/account/orders" element={<MyOrders />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

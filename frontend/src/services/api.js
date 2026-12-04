@@ -16,6 +16,17 @@ export function errorMessage(err, fallback = "Something went wrong. Please try a
   return typeof first === "string" ? first : fallback;
 }
 
+/** Turn a DRF error response into { field: "message" } (lists are joined into one sentence). */
+export function fieldErrors(err) {
+  const data = err?.response?.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+  const out = {};
+  for (const [key, value] of Object.entries(data)) {
+    out[key] = Array.isArray(value) ? value.join(" ") : String(value);
+  }
+  return out;
+}
+
 /* ---- Menu ---- */
 export const getMenuItems = (params) => api.get("/menu/items/", { params }).then((r) => r.data);
 export const getCategories = () => api.get("/menu/categories/").then((r) => r.data);
@@ -26,3 +37,11 @@ export const getMe = () => api.get("/auth/me/").then((r) => r.data.user);
 export const registerUser = (data) => api.post("/auth/register/", data).then((r) => r.data.user);
 export const loginUser = (data) => api.post("/auth/login/", data).then((r) => r.data.user);
 export const logoutUser = () => api.post("/auth/logout/");
+
+/* ---- Delivery and orders ---- */
+const asList = (data) => (Array.isArray(data) ? data : data.results ?? []);
+
+export const getResidences = () => api.get("/delivery/residences/").then((r) => asList(r.data));
+export const createOrder = (payload) => api.post("/orders/", payload).then((r) => r.data);
+export const getOrders = () => api.get("/orders/").then((r) => asList(r.data));
+export const getOrder = (reference) => api.get(`/orders/${reference}/`).then((r) => r.data);
