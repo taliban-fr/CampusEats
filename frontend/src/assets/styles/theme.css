@@ -294,16 +294,21 @@ h1, h2, h3, .font-display {
 }
 .hero-photo > .container { position: relative; }
 
-/* Menu Header Banner */
+/* Shared Page Banner (Menu, About, Contact) */
 .menu-banner {
   position: relative;
   background-color: #06380f;
   background-image:
-    linear-gradient(90deg, #06380f 0%, rgba(6, 56, 15, 0.96) 44%, rgba(6, 56, 15, 0.45) 66%, rgba(6, 56, 15, 0.15) 100%),
+    linear-gradient(
+      90deg,
+      rgba(6, 56, 15, 0.90) 0%,
+      rgba(6, 56, 15, 0.52) 45%,
+      rgba(6, 56, 15, 0.12) 100%
+    ),
     var(--banner-img, url("../images/menu.jpg"));
   background-repeat: no-repeat;
-  background-position: right 35%;
-  background-size: 70% auto;
+  background-position: center center;
+  background-size: cover;
 }
 
 /* Tagline pill */
@@ -667,7 +672,7 @@ h1, h2, h3, .font-display {
   padding: 2.25rem;
   background:
     linear-gradient(165deg, rgba(6, 56, 15, 0.94) 0%, rgba(13, 79, 36, 0.88) 100%),
-    url("../images/hero.jpg") center/cover no-repeat;
+    url("../images/contact.jpeg") center/cover no-repeat;
 }
 
 .auth-logo-tile {

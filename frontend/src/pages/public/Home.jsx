@@ -8,7 +8,7 @@ import deliveryImg from "../../assets/images/delivery.jpg";
 const perks = [
   ["bi-egg-fried", "Fresh Meals", "Always fresh"],
   ["bi-lightning-charge-fill", "Fast Service", "Quick & reliable"],
-  ["bi-truck", "Free Delivery", "To your residence"],
+  ["bi bi-bicycle", "Free Delivery", "To your residence"],
   ["bi-shield-check", "Secure Payment", "M-Pesa & Cash"],
 ];
 
@@ -122,7 +122,7 @@ export default function Home() {
           <div>
             <p className="eyebrow mb-1">Our menu</p>
             <h2 className="fw-bold mb-1" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif"}}>
-              Popular Menu
+              Our Signature Meals
             </h2>
             <p className="text-muted mb-0">Delicious meals, crafted with care.</p>
           </div>

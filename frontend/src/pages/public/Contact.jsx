@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Field from "../../components/common/Field";
-import contactBannerImg from "../../assets/images/contact.jpg";
+import contactBannerImg from "../../assets/images/contactus.jpeg";
 
 const details = [
   { icon: "bi-geo-alt-fill", title: "Visit us", text: "University Cafeteria, Main Campus", sub: "Ground Floor, Student Centre" },
@@ -27,7 +27,9 @@ export default function Contact() {
       <section className="menu-banner gold-rule py-5" style={{ "--banner-img": `url("${contactBannerImg}")` }}>
         <div className="container position-relative">
           <p className="eyebrow mb-1">Contact us</p>
-          <h1 className="text-white mb-2 hero-title">We’d love to hear from you.</h1>
+          <h1 className="text-white mb-2 fw-bold fs-25" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            We’d love to hear from you.
+          </h1>
           <p className="mb-0 col-lg-7" style={{ color: "rgba(255, 255, 255, 0.85)" }}>
             Questions about an active order, campus residence delivery, or dietary requests? Reach out anytime.
           </p>

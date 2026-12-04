@@ -57,7 +57,9 @@ export default function Menu() {
       <section className="menu-banner gold-rule py-5">
         <div className="container position-relative">
           <p className="eyebrow mb-1">Our menu</p>
-          <h1 className="text-white mb-1 hero-title">What are you craving?</h1>
+          <h1 className="text-white mb-1 fw-bold fs-25" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            What do you fancy today?
+          </h1>
           <p className="mb-0" style={{ color: "rgba(255, 255, 255, 0.85)" }}>
             Fresh meals, made daily at the campus cafeteria.
           </p>
