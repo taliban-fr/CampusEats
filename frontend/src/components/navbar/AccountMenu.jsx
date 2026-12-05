@@ -42,7 +42,9 @@ export default function AccountMenu() {
           </li>
           <li><hr className="dropdown-divider" /></li>
         <li>
-          <Link className="dropdown-item" to="/account/orders" onClick={() => setOpen(false)}>My orders</Link>
+          <Link className="dropdown-item" to="/account/orders" onClick={() => setOpen(false)}>
+           <i className="bi bi-list" /> My orders
+          </Link>
         </li>
           <li>
             <Link className="dropdown-item" to="/account" onClick={() => setOpen(false)}>

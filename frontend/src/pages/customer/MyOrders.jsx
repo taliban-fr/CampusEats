@@ -27,7 +27,7 @@ export default function MyOrders() {
   return (
     <div className="container py-5">
       <p className="eyebrow mb-1">My account</p>
-      <h1 className="mb-4">My orders</h1>
+      <h1 className="fw-800 mb-4" style={{fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: "-0.02em"}}>My orders</h1>
 
       {view === "loading" && <p className="text-muted">Loading your orders...</p>}
       {view === "error" && <div className="alert alert-danger">We couldn't load your orders. Please try again.</div>}
@@ -69,7 +69,7 @@ export default function MyOrders() {
               <p className="small text-muted my-2">{summariseItems(o.items)}</p>
               <div className="d-flex justify-content-between align-items-center">
                 <strong className="price">{formatKSh(toCents(o.total))}</strong>
-                <Link to={`/orders/${o.reference}`} className="btn btn-ce-outline btn-sm">View order</Link>
+                <Link to={`/orders/${o.reference}`} className="btn btn-ce-outline btn-sm px-3 fw-semibold">View order</Link>
               </div>
             </article>
           ))}

@@ -92,7 +92,7 @@ export default function Checkout() {
     return (
       <div className="container py-5 text-center">
         <i className="bi bi-bag display-3 text-gold" />
-        <h1 className="mt-3">Your cart is empty</h1>
+        <h1 className="mt-3" style={{fontFamily: "'Plus Jakarta Sans', sans-serif"}}>Your cart is empty</h1>
         <p className="text-muted">Add something from the menu before checking out.</p>
         <Link to="/menu" className="btn btn-ce">Browse the menu</Link>
       </div>
@@ -101,7 +101,7 @@ export default function Checkout() {
 
   return (
     <div className="container py-5">
-      <h1 className="mb-4">Checkout</h1>
+      <h1 className="fw-800 mb-4" style={{fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: "-0.02em"}}>Checkout</h1>
 
       {general.length > 0 && (
         <div className="alert alert-danger" role="alert">
@@ -202,7 +202,7 @@ export default function Checkout() {
         <div className="col-lg-5">
           <aside className="summary-card">
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h2 className="h5 mb-0">Order summary</h2>
+              <h2 className="h5 mb-0" style={{fontFamily: "'Plus Jakarta Sans', sans-serif"}}>Order summary</h2>
               <Link to="/cart" className="small">Edit cart</Link>
             </div>
 

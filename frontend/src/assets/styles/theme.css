@@ -142,7 +142,25 @@ h1, h2, h3, .font-display {
   background: var(--ce-gold-500) !important;
   color: var(--ce-green-900) !important;
 }
+/* Top-right Cart Button: Gold default -> Dark Green + Gold text on hover */
+.navbar.navbar-dark a[href="/cart"],
+.navbar.navbar-dark .btn-cart {
+  background-color: var(--ce-gold-500) !important;
+  border: 1.5px solid var(--ce-gold-500) !important;
+  color: var(--ce-green-900) !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  padding: 0.42rem 1.05rem !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
 
+.navbar.navbar-dark a[href="/cart"]:hover,
+.navbar.navbar-dark .btn-cart:hover {
+  background-color: var(--ce-green-900) !important;
+  border-color: var(--ce-gold-500) !important;
+  color: var(--ce-gold-500) !important;
+}
 /* Menu & Account dropdowns */
 .ce-dropdown {
   top: 100%;
@@ -772,13 +790,33 @@ input[type="password"]::-ms-clear {
 .option-row:has(input:checked) { border-color: var(--ce-green-700); background: var(--ce-sand-100); }
 .form-check-input:checked { background-color: var(--ce-green-700); border-color: var(--ce-green-700); }
 
+/* CART LINE ITEM CARDS */
 .cart-line {
-  display: flex; gap: 1rem; padding: 1rem; margin-bottom: 1rem;
-  background: #fff; border-radius: 1rem; box-shadow: 0 6px 20px rgba(6, 56, 15, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.15rem 1.3rem;
+  margin-bottom: 0.9rem;
+  background: #ffffff;
+  border: 1px solid rgba(6, 56, 15, 0.08);
+  border-radius: 1.15rem;
+  box-shadow: 0 6px 20px rgba(6, 56, 15, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
+
+.cart-line:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(6, 56, 15, 0.09);
+  border-color: rgba(6, 56, 15, 0.2);
+}
+
 .cart-thumb {
-  width: 84px; height: 84px; flex-shrink: 0; object-fit: cover;
-  border-radius: 0.75rem; background: var(--ce-sand-100);
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 0.85rem;
+  object-fit: cover;
+  background: var(--ce-sand-100);
 }
 .summary-card {
   position: sticky; top: 88px; padding: 1.5rem; background: #fff;
@@ -796,56 +834,299 @@ input[type="password"]::-ms-clear {
 /* CHECKOUT AND ORDERS
    ------------------------------------------------------------- */
 .panel {
-  padding: 1.5rem; background: #fff; border-radius: 1.25rem;
-  box-shadow: 0 6px 20px rgba(6, 56, 15, 0.06);
+  padding: 1.65rem;
+  background: #ffffff;
+  border: 1px solid rgba(6, 56, 15, 0.08);
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 24px rgba(6, 56, 15, 0.06);
 }
+
 .panel fieldset { border: 0; padding: 0; margin: 0; }
-.panel legend { float: none; width: auto; font-family: var(--font-display); color: var(--ce-green-700); }
+
+.panel legend,
+.panel h2,
+.panel h3,
+.panel h5 {
+  float: none;
+  width: auto;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
 
 .choice-card {
-  position: relative; display: flex; align-items: center; gap: 0.9rem;
-  padding: 0.9rem 1rem; margin-bottom: 0.6rem; cursor: pointer;
-  background: #fff; border: 2px solid rgba(6, 56, 15, 0.15); border-radius: 1rem;
-  transition: border-color 0.15s, background-color 0.15s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 0.7rem;
+  cursor: pointer;
+  background: #ffffff;
+  border: 2px solid rgba(6, 56, 15, 0.14);
+  border-radius: 1rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
-.choice-card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.choice-card:has(input:checked) { border-color: var(--ce-green-700); background: var(--ce-sand-100); }
-.choice-card:has(input:focus-visible) { outline: 3px solid var(--ce-gold-500); outline-offset: 2px; }
+
+.choice-card:hover:not(.is-disabled) {
+  border-color: rgba(6, 56, 15, 0.38);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(6, 56, 15, 0.06);
+}
+
+.choice-card input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice-card:has(input:checked) {
+  border-color: var(--ce-green-700);
+  background: rgba(13, 79, 36, 0.04);
+  box-shadow: 0 6px 16px rgba(6, 56, 15, 0.08);
+}
+
+.choice-card:has(input:checked) .choice-icon {
+  background: var(--ce-green-700);
+  color: #ffffff;
+}
+
+.choice-card:has(input:focus-visible) {
+  outline: 3px solid var(--ce-gold-500);
+  outline-offset: 2px;
+}
+
 .choice-card.is-disabled { opacity: 0.55; cursor: not-allowed; }
 .choice-card.is-disabled input { cursor: not-allowed; }
+
 .choice-icon {
-  width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center;
-  border-radius: 50%; background: var(--ce-sand-100); color: var(--ce-green-700); font-size: 1.3rem;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ce-sand-100);
+  color: var(--ce-green-700);
+  font-size: 1.25rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+/* Order Confirmation Banner */
+/* Order Confirmation Banner with Photo Overlay */
 .confirm-banner {
-  display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.5rem;
-  padding: 1.25rem 1.5rem; background: var(--ce-green-700); color: #fff; border-radius: 1.25rem;
+  position: relative;
+  display: flex;
+  gap: 1.15rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 1.65rem 1.85rem;
+  background-color: #06380f;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(6, 56, 15, 0.96) 0%,
+      rgba(13, 79, 36, 0.88) 52%,
+      rgba(6, 56, 15, 0.35) 100%
+    ),
+    url("../images/image.png");
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: cover;
+  color: #ffffff;
+  border-radius: 1.25rem;
+  border-bottom: 3px solid var(--ce-gold-500);
+  box-shadow: 0 12px 28px rgba(6, 56, 15, 0.14);
+  overflow: hidden;
 }
-.confirm-banner > i { font-size: 2rem; color: var(--ce-gold-500); }
 
+.confirm-banner h1,
+.confirm-banner h2,
+.confirm-banner h3,
+.confirm-banner h5,
+.confirm-banner strong {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #ffffff !important;
+}
+
+.confirm-banner > i {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(244, 221, 87, 0.16);
+  border: 1.5px solid rgba(244, 221, 87, 0.45);
+  font-size: 1.65rem;
+  color: var(--ce-gold-500);
+}
+/* My Orders Cards */
 .order-card {
-  padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: #fff;
-  border-radius: 1rem; box-shadow: 0 6px 20px rgba(6, 56, 15, 0.06);
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(6, 56, 15, 0.08);
+  border-radius: 1.15rem;
+  box-shadow: 0 6px 20px rgba(6, 56, 15, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.order-ref { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--ce-green-700); text-decoration: none; }
-.order-ref:hover { text-decoration: underline; }
 
-.progress-steps { display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
-.progress-steps li { position: relative; flex: 1; text-align: center; }
+.order-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(6, 56, 15, 0.10);
+  border-color: rgba(6, 56, 15, 0.22);
+}
+
+.order-ref {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  color: var(--ce-green-700);
+  text-decoration: none;
+}
+
+.order-ref:hover {
+  text-decoration: underline;
+  color: var(--ce-green-900);
+}
+
+/* 5-Step Order Progress Bar */
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-steps li {
+  position: relative;
+  flex: 1;
+  text-align: center;
+}
+
 .progress-steps li:not(:last-child)::after {
-  content: ""; position: absolute; top: 15px; left: calc(50% + 18px); right: calc(-50% + 18px);
-  height: 3px; background: rgba(6, 56, 15, 0.15);
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 20px);
+  right: calc(-50% + 20px);
+  height: 3px;
+  background: rgba(6, 56, 15, 0.14);
+  border-radius: 999px;
 }
-.progress-steps li.is-done:not(:last-child)::after { background: var(--ce-green-700); }
+
+.progress-steps li.is-done:not(:last-child)::after {
+  background: var(--ce-green-700);
+}
+
 .step-dot {
-  position: relative; z-index: 1; width: 32px; height: 32px; display: inline-grid; place-items: center;
-  background: #fff; border: 2px solid rgba(6, 56, 15, 0.25); border-radius: 50%;
-  color: var(--ce-green-700); font-weight: 700;
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  background: #ffffff;
+  border: 2px solid rgba(6, 56, 15, 0.22);
+  border-radius: 50%;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #64748b;
+  transition: all 0.2s ease;
 }
-.progress-steps li.is-done .step-dot { background: var(--ce-green-700); border-color: var(--ce-green-700); color: #fff; }
-.progress-steps li.is-current .step-dot { background: var(--ce-gold-500); border-color: var(--ce-gold-500); color: var(--ce-green-900); }
-.step-label { display: block; margin-top: 0.4rem; font-size: 0.78rem; font-weight: 600; }
+
+.progress-steps li.is-done .step-dot {
+  background: var(--ce-green-700);
+  border-color: var(--ce-green-700);
+  color: #ffffff;
+}
+
+.progress-steps li.is-current .step-dot {
+  background: var(--ce-gold-500);
+  border-color: var(--ce-gold-500);
+  color: var(--ce-green-900);
+  box-shadow: 0 0 0 5px rgba(244, 221, 87, 0.35);
+}
+
+.step-label {
+  display: block;
+  margin-top: 0.45rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.progress-steps li.is-current .step-label {
+  color: var(--ce-green-900);
+}
+/* SLEEK ORDER STATUS PILLS */
+.order-card .badge,
+.panel .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.order-card .badge::before,
+.panel .badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Pending -> Warm Amber */
+.order-card .badge.bg-warning,
+.panel .badge.bg-warning {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a;
+}
+
+/* Confirmed / Preparing -> Soft Sky Blue */
+.order-card .badge.bg-info,
+.order-card .badge.bg-primary,
+.panel .badge.bg-info,
+.panel .badge.bg-primary {
+  background: #e0f2fe !important;
+  color: #075985 !important;
+  border: 1px solid #bae6fd;
+}
+
+/* Ready / Completed -> Crisp Brand Green */
+.order-card .badge.bg-success,
+.panel .badge.bg-success {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border: 1px solid #bbf7d0;
+}
+
+/* Cancelled -> Soft Rose */
+.order-card .badge.bg-danger,
+.panel .badge.bg-danger {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca;
+}
 
 /* 10. REDUCED MOTION
    ------------------------------------------------------------- */

@@ -10,7 +10,7 @@ export default function Cart() {
     return (
       <div className="container py-5 text-center">
         <i className="bi bi-bag display-3 text-gold" />
-        <h1 className="mt-3">Your cart is empty</h1>
+        <h1 className="mt-3"style={{fontFamily: "'Plus Jakarta Sans', sans-serif"}} >Your cart is empty</h1>
         <p className="text-muted">Add something delicious from the menu.</p>
         <Link to="/menu" className="btn btn-ce">Browse the menu</Link>
       </div>
@@ -19,8 +19,11 @@ export default function Cart() {
 
   return (
     <div className="container py-5">
-      <h1 className="mb-4">
-        Your cart <small className="text-muted fs-6">({count} {count === 1 ? "item" : "items"})</small>
+      <h1
+        className="fw-bold mb-4"
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: "-0.02em" }}
+      >
+        Your cart <small className="text-muted fs-6 fw-normal">({count} {count === 1 ? "item" : "items"})</small>
       </h1>
 
       <div className="row g-4">
@@ -31,8 +34,15 @@ export default function Cart() {
 
               <div className="flex-grow-1">
                 <div className="d-flex justify-content-between gap-3">
-                  <h2 className="h5 font-display mb-1">{line.name}</h2>
-                  <strong>{formatKSh(lineTotalCents(line))}</strong>
+                  <h2
+                    className="h5 fw-bold mb-1"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: "#0f172a" }}
+                  >
+                    {line.name}
+                  </h2>
+                  <strong style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800 }}>
+                    {formatKSh(lineTotalCents(line))}
+                  </strong>
                 </div>
 
                 {line.options.length > 0 && (
@@ -61,7 +71,7 @@ export default function Cart() {
 
           <div className="d-flex justify-content-between align-items-center">
             <Link to="/menu" className="btn btn-ce-outline">
-              <i className="bi bi-arrow-left me-1" /> Continue shopping
+              <i className="bi bi-arrow-left me-1" /> Explore More Meals
             </Link>
             <button type="button" className="btn btn-link text-danger" onClick={clear}>Clear cart</button>
           </div>
@@ -69,7 +79,7 @@ export default function Cart() {
 
         <div className="col-lg-4">
           <aside className="summary-card">
-            <h2 className="h5 mb-3">Order summary</h2>
+            <h2 className="h5 mb-3" style={{fontFamily: "'Plus Jakarta Sans', sans-serif"}}>Order summary</h2>
             <div className="d-flex justify-content-between mb-2">
               <span>Subtotal</span><span>{formatKSh(subtotalCents)}</span>
             </div>
@@ -82,7 +92,7 @@ export default function Cart() {
             </div>
             <Link to="/checkout" className="btn btn-ce w-100">Proceed to checkout</Link>
             <p className="small text-muted mt-3 mb-0">
-              Final prices are confirmed by the cafeteria system when you place your order.
+              Your order will be processed & confirmed by the Cafeteria Staff when your order is placed.
             </p>
           </aside>
         </div>
