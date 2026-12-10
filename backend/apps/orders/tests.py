@@ -93,10 +93,14 @@ class OrderTests(APITestCase):
         self.assertEqual(self.place().data["contact_phone"], "254712345678")
 
     # ---------- fulfilment ----------
-    def test_delivery_requires_residence_and_room(self):
+    def test_delivery_requires_a_destination(self):
         res = self.place(fulfilment_type="delivery", payment_method="mpesa")
         self.assertEqual(res.status_code, 400)
         self.assertIn("residence", res.data)
+
+    def test_residence_delivery_requires_a_room_number(self):
+        res = self.place(fulfilment_type="delivery", payment_method="mpesa", residence=self.residence.id)
+        self.assertEqual(res.status_code, 400)
         self.assertIn("room_number", res.data)
 
     def test_delivery_order_is_created_with_free_delivery(self):
@@ -154,3 +158,74 @@ class OrderTests(APITestCase):
         res = self.client.get(reverse("residence-list"))
         names = [r["name"] for r in res.data["results"]] if isinstance(res.data, dict) else [r["name"] for r in res.data]
         self.assertEqual(names, ["Residence A"])
+
+class PinDeliveryTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(username="p@example.com", email="p@example.com", password=PASSWORD)
+        CustomerProfile.objects.create(user=self.user, phone="254712345678")
+        category = FoodCategory.objects.create(name="Quick Bites")
+        self.item = FoodItem.objects.create(category=category, name="Smocha", price=Decimal("70.00"))
+        # These two residences define the delivery area (plus the margin from settings)
+        self.west = CampusResidence.objects.create(
+            name="West Hostel", latitude=Decimal("-0.396000"), longitude=Decimal("36.950000"))
+        self.east = CampusResidence.objects.create(
+            name="East Hostel", latitude=Decimal("-0.394000"), longitude=Decimal("36.960000"))
+        self.client.force_authenticate(self.user)
+
+    def place(self, **extra):
+        payload = {
+            "items": [{"item": self.item.id, "quantity": 1}],
+            "fulfilment_type": "delivery",
+            "payment_method": "mpesa",
+        }
+        payload.update(extra)
+        return self.client.post(reverse("order-list"), payload, format="json")
+
+    def test_area_covers_residences_plus_margin(self):
+        res = self.client.get(reverse("delivery-area"))
+        self.assertEqual(res.status_code, 200)
+        bounds = res.data["bounds"]
+        self.assertLess(bounds["south"], -0.396)
+        self.assertGreater(bounds["north"], -0.394)
+        self.assertLess(bounds["west"], 36.95)
+        self.assertGreater(bounds["east"], 36.96)
+
+    def test_area_is_null_without_coordinates(self):
+        CampusResidence.objects.update(latitude=None, longitude=None)
+        self.assertIsNone(self.client.get(reverse("delivery-area")).data["bounds"])
+
+    def test_pin_inside_the_area_is_accepted(self):
+        res = self.place(latitude=-0.395, longitude=36.955, destination_name="Block C, Greens")
+        self.assertEqual(res.status_code, 201)
+        delivery = res.data["delivery"]
+        self.assertEqual(delivery["destination_name"], "Block C, Greens")
+        self.assertEqual(Decimal(delivery["latitude"]), Decimal("-0.395000"))
+        self.assertEqual(Decimal(delivery["longitude"]), Decimal("36.955000"))
+        self.assertEqual(res.data["delivery_fee"], "0.00")
+
+    def test_pin_outside_the_area_is_rejected(self):
+        res = self.place(latitude=-0.5, longitude=36.955, destination_name="Far away")
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("latitude", res.data)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_pin_needs_a_place_name(self):
+        res = self.place(latitude=-0.395, longitude=36.955)
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("destination_name", res.data)
+
+    def test_pin_coordinates_are_rounded_to_six_places(self):
+        res = self.place(latitude=-0.39512345678, longitude=36.95512345678, destination_name="Gate")
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(Decimal(res.data["delivery"]["latitude"]), Decimal("-0.395123"))
+
+    def test_residence_delivery_copies_the_coordinates(self):
+        res = self.place(residence=self.west.id, room_number="A1")
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(Decimal(res.data["delivery"]["latitude"]), Decimal("-0.396000"))
+
+    def test_cash_is_still_rejected_for_pin_deliveries(self):
+        res = self.place(payment_method="cash", latitude=-0.395, longitude=36.955, destination_name="Gate")
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("payment_method", res.data)

@@ -22,6 +22,9 @@ class OrderCreateSerializer(serializers.Serializer):
     payment_method = serializers.ChoiceField(choices=Order.PaymentMethod.choices)
     contact_phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
     residence = serializers.IntegerField(required=False, allow_null=True)
+    latitude = serializers.FloatField(required=False, allow_null=True, min_value=-90, max_value=90)
+    longitude = serializers.FloatField(required=False, allow_null=True, min_value=-180, max_value=180)
+    destination_name = serializers.CharField(max_length=120, required=False, allow_blank=True)
     room_number = serializers.CharField(max_length=30, required=False, allow_blank=True)
     delivery_instructions = serializers.CharField(max_length=255, required=False, allow_blank=True)
     idempotency_key = serializers.UUIDField(required=False, allow_null=True)
@@ -43,7 +46,7 @@ class DeliverySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Delivery
-        fields = ["destination_name", "room_number", "instructions", "status", "status_display"]
+        fields = ["destination_name", "room_number", "instructions", "latitude", "longitude", "status", "status_display"]
 
 
 class OrderSerializer(serializers.ModelSerializer):

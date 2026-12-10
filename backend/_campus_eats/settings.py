@@ -171,3 +171,6 @@ import sys
 if "test" in sys.argv:
     # Fast, weak hashing for the test run only. Never applies to the real server.
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+# Delivery area = box around all active residences, plus this margin (degrees, about 330 m)
+DELIVERY_AREA_MARGIN_DEG = 0.003

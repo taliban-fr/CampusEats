@@ -5,6 +5,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.delivery.areas import delivery_area, point_in_area
 from apps.delivery.models import CampusResidence, Delivery
 from apps.menu.models import CustomizationOption, FoodItem
 
@@ -44,6 +45,57 @@ def create_order(user, data):
             if existing:
                 return existing, False
         raise
+
+
+def _six_places(value):
+    return Decimal(str(round(float(value), 6))).quantize(Decimal("0.000001"))
+
+
+def _resolve_destination(data):
+    """Work out where a delivery order is going. Returns the fields for a Delivery row."""
+    room = (data.get("room_number") or "").strip()
+    instructions = (data.get("delivery_instructions") or "").strip()
+
+    # Option 1: an approved residence
+    if data.get("residence"):
+        residence = CampusResidence.objects.filter(pk=data["residence"], is_active=True).first()
+        errors = {}
+        if residence is None:
+            errors["residence"] = "Choose one of the approved campus residences."
+        if not room:
+            errors["room_number"] = "Room number is required for delivery to a residence."
+        if errors:
+            raise ValidationError(errors)
+        return {
+            "residence": residence,
+            "destination_name": residence.name,          # copied: later edits never change old orders
+            "latitude": residence.latitude,
+            "longitude": residence.longitude,
+            "room_number": room,
+            "instructions": instructions,
+        }
+
+    # Option 2: a pin dropped on the map
+    latitude, longitude = data.get("latitude"), data.get("longitude")
+    if latitude is not None and longitude is not None:
+        errors = {}
+        name = (data.get("destination_name") or "").strip()
+        if not name:
+            errors["destination_name"] = "Tell the rider where this is (for example a building or place name)."
+        if not point_in_area(delivery_area(), latitude, longitude):
+            errors["latitude"] = "That pin is outside our delivery area. Please move it inside the dashed line."
+        if errors:
+            raise ValidationError(errors)
+        return {
+            "residence": None,
+            "destination_name": name,
+            "latitude": _six_places(latitude),
+            "longitude": _six_places(longitude),
+            "room_number": room,
+            "instructions": instructions,
+        }
+
+    raise ValidationError({"residence": "Choose a residence or drop a pin inside the delivery area."})
 
 
 def _build_order(user, data):
@@ -114,18 +166,10 @@ def _build_order(user, data):
     delivery_fee = Decimal("0.00")      # free delivery in Version 1
     total = subtotal + delivery_fee
 
-    # ---- Delivery details ----
-    residence, room = None, ""
+    # ---- Delivery destination (residence or map pin) ----
+    destination = None
     if fulfilment == Order.FulfilmentType.DELIVERY:
-        residence = CampusResidence.objects.filter(pk=data.get("residence"), is_active=True).first()
-        room = (data.get("room_number") or "").strip()
-        errors = {}
-        if residence is None:
-            errors["residence"] = "Choose one of the approved campus residences."
-        if not room:
-            errors["room_number"] = "Room number is required for delivery."
-        if errors:
-            raise ValidationError(errors)
+        destination = _resolve_destination(data)
 
     # ---- Save everything (we are inside transaction.atomic) ----
     order = Order.objects.create(
@@ -143,12 +187,6 @@ def _build_order(user, data):
         order_item.order = order
     OrderItem.objects.bulk_create(order_items)
 
-    if residence:
-        Delivery.objects.create(
-            order=order,
-            residence=residence,
-            destination_name=residence.name,
-            room_number=room,
-            instructions=(data.get("delivery_instructions") or "").strip(),
-        )
+    if destination:
+        Delivery.objects.create(order=order, **destination)
     return order
