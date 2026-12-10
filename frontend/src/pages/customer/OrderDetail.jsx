@@ -8,7 +8,8 @@ import { formatKSh, toCents } from "../../utils/money";
 
 function nextSteps(order) {
   if (order.fulfilment_type === "delivery" && order.delivery) {
-    return `We'll deliver it to ${order.delivery.destination_name}, room ${order.delivery.room_number}.`;
+    const room = order.delivery.room_number ? `, room ${order.delivery.room_number}` : "";
+    return `We'll deliver it to ${order.delivery.destination_name}${room}.`;
   }
   return "We'll prepare it for collection at the cafeteria. Quote this number when you collect.";
 }
@@ -135,9 +136,20 @@ export default function OrderDetail() {
               <dd>
                 {delivery ? (
                   <>
-                    {delivery.destination_name}, room {delivery.room_number}
+                    {delivery.destination_name}
+                    {delivery.room_number && `, room ${delivery.room_number}`}
                     {delivery.instructions && <div className="small text-muted">{delivery.instructions}</div>}
                     <div className="small">Delivery status: {delivery.status_display}</div>
+                      {delivery.latitude && (
+                      <div className="small">
+                        <a
+                          href={`https://www.openstreetmap.org/?mlat=${delivery.latitude}&mlon=${delivery.longitude}#map=18/${delivery.latitude}/${delivery.longitude}`}
+                          target="_blank" rel="noreferrer"
+                        >
+                          View on map
+                        </a>
+                      </div>
+                    )}
                   </>
                 ) : (
                   "At the cafeteria counter"

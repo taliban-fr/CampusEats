@@ -45,3 +45,4 @@ export const getResidences = () => api.get("/delivery/residences/").then((r) => 
 export const createOrder = (payload) => api.post("/orders/", payload).then((r) => r.data);
 export const getOrders = () => api.get("/orders/").then((r) => asList(r.data));
 export const getOrder = (reference) => api.get(`/orders/${reference}/`).then((r) => r.data);
+export const getDeliveryArea = () => api.get("/delivery/area/").then((r) => r.data);

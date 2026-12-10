@@ -2,14 +2,20 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ChoiceCard from "../../components/common/ChoiceCard";
 import Field from "../../components/common/Field";
+import DeliveryMap from "../../components/maps/DeliveryMap";
 import { useAuth } from "../../hooks/useAuth";
 import { useCart } from "../../hooks/useCart";
-import { createOrder, errorMessage, fieldErrors, getResidences } from "../../services/api";
+import {
+  createOrder, errorMessage, fieldErrors, getDeliveryArea, getResidences,
+} from "../../services/api";
 import { newIdempotencyKey } from "../../utils/ids";
 import { formatKSh, lineTotalCents } from "../../utils/money";
 
-// Errors for these fields appear next to their input. Anything else goes in the alert at the top.
-const FORM_FIELDS = ["contact_phone", "residence", "room_number", "delivery_instructions", "payment_method"];
+// Errors for these fields appear beside their input. Anything else goes in the alert at the top.
+const FORM_FIELDS = [
+  "contact_phone", "residence", "room_number", "delivery_instructions", "payment_method",
+  "destination_name", "latitude", "longitude", "pin",
+];
 
 export default function Checkout() {
   const { user } = useAuth();
@@ -22,26 +28,38 @@ export default function Checkout() {
   const [fulfilment, setFulfilment] = useState("collection");
   const [payment, setPayment] = useState("mpesa");
   const [phone, setPhone] = useState(user?.phone || "");
+
   const [residences, setResidences] = useState([]);
-  const [residencesLoaded, setResidencesLoaded] = useState(false);
+  const [area, setArea] = useState(null);                 // { south, west, north, east } or null
+  const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState("");
+
+  const [destMode, setDestMode] = useState("residence");  // "residence" | "pin"
   const [residence, setResidence] = useState("");
+  const [pin, setPin] = useState(null);                   // { latitude, longitude } or null
+  const [pinMessage, setPinMessage] = useState("");
+  const [placeName, setPlaceName] = useState("");
   const [room, setRoom] = useState("");
   const [instructions, setInstructions] = useState("");
+
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
-    getResidences()
-      .then((data) => { if (active) setResidences(data); })
-      .catch(() => { if (active) setLoadError("We couldn't load the delivery locations. Collection still works."); })
-      .finally(() => { if (active) setResidencesLoaded(true); });
+    Promise.allSettled([getResidences(), getDeliveryArea()]).then(([resResult, areaResult]) => {
+      if (!active) return;
+      if (resResult.status === "fulfilled") setResidences(resResult.value);
+      else setLoadError("We couldn't load the delivery locations. Collection still works.");
+      if (areaResult.status === "fulfilled") setArea(areaResult.value.bounds);
+      setLoaded(true);
+    });
     return () => { active = false; };
   }, []);
 
   const isDelivery = fulfilment === "delivery";
-  const deliveryDisabled = residencesLoaded && residences.length === 0;
+  const deliveryDisabled = loaded && residences.length === 0;
+  const canPin = Boolean(area);
   const general = Object.entries(errors)
     .filter(([key]) => !FORM_FIELDS.includes(key))
     .map(([, message]) => message);
@@ -52,13 +70,24 @@ export default function Checkout() {
     setErrors({});
   }
 
+  function chooseDestMode(mode) {
+    setDestMode(mode);
+    setErrors({});
+    setPinMessage("");
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
     if (busy) return;
     setErrors({});
+
+    if (isDelivery && destMode === "pin" && !pin) {
+      setErrors({ pin: "Click the map to drop your pin first." });
+      return;
+    }
     setBusy(true);
 
-    // Only ids, quantities and text are sent. Prices are never sent: the server calculates them.
+    // Only ids, quantities, text and coordinates are sent. Prices are never sent.
     const payload = {
       items: items.map((l) => ({
         item: l.itemId,
@@ -72,9 +101,15 @@ export default function Checkout() {
       idempotency_key: attemptKey,
     };
     if (isDelivery) {
-      payload.residence = residence ? Number(residence) : null;
       payload.room_number = room.trim();
       payload.delivery_instructions = instructions.trim();
+      if (destMode === "residence") {
+        payload.residence = residence ? Number(residence) : null;
+      } else {
+        payload.latitude = Number(pin.latitude.toFixed(6));
+        payload.longitude = Number(pin.longitude.toFixed(6));
+        payload.destination_name = placeName.trim();
+      }
     }
 
     try {
@@ -92,7 +127,7 @@ export default function Checkout() {
     return (
       <div className="container py-5 text-center">
         <i className="bi bi-bag display-3 text-gold" />
-        <h1 className="mt-3" style={{fontFamily: "'Plus Jakarta Sans', sans-serif"}}>Your cart is empty</h1>
+        <h1 className="mt-3">Your cart is empty</h1>
         <p className="text-muted">Add something from the menu before checking out.</p>
         <Link to="/menu" className="btn btn-ce">Browse the menu</Link>
       </div>
@@ -101,7 +136,9 @@ export default function Checkout() {
 
   return (
     <div className="container py-5">
-      <h1 className="fw-800 mb-4" style={{fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: "-0.02em"}}>Checkout</h1>
+      <h1 className="mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: "-0.02em" }}>
+        Checkout
+      </h1>
 
       {general.length > 0 && (
         <div className="alert alert-danger" role="alert">
@@ -126,7 +163,7 @@ export default function Checkout() {
                 icon="bi-truck" title="Free campus delivery" disabled={deliveryDisabled}
                 text={deliveryDisabled
                   ? "No delivery locations are available right now."
-                  : "Delivered to your residence at no charge (KSh 0)."}
+                  : "Delivered to your residence or a spot on the map at no charge (KSh 0)."}
               />
             </fieldset>
 
@@ -134,29 +171,85 @@ export default function Checkout() {
               <div className="mt-3">
                 {loadError && <div className="alert alert-warning small">{loadError}</div>}
 
-                <div className="mb-3">
-                  <label htmlFor="residence" className="form-label fw-semibold">Residence</label>
-                  <select
-                    id="residence" required
-                    className={`form-select ${errors.residence ? "is-invalid" : ""}`}
-                    value={residence} onChange={(e) => setResidence(e.target.value)}
-                  >
-                    <option value="">Choose your residence</option>
-                    {residences.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                  {errors.residence && <div className="invalid-feedback">{errors.residence}</div>}
-                </div>
+                {canPin && (
+                  <div className="pill-row mb-3" role="group" aria-label="How to set the delivery location">
+                    <button
+                      type="button" className={`pill ${destMode === "residence" ? "active" : ""}`}
+                      onClick={() => chooseDestMode("residence")}
+                    >
+                      Choose a residence
+                    </button>
+                    <button
+                      type="button" className={`pill ${destMode === "pin" ? "active" : ""}`}
+                      onClick={() => chooseDestMode("pin")}
+                    >
+                      Drop a pin on the map
+                    </button>
+                  </div>
+                )}
+
+                {destMode === "residence" ? (
+                  <div className="mb-3">
+                    <label htmlFor="residence" className="form-label fw-semibold">Residence</label>
+                    <select
+                      id="residence" required
+                      className={`form-select ${errors.residence ? "is-invalid" : ""}`}
+                      value={residence} onChange={(e) => setResidence(e.target.value)}
+                    >
+                      <option value="">Choose your residence</option>
+                      {residences.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                    </select>
+                    {errors.residence && <div className="invalid-feedback">{errors.residence}</div>}
+                  </div>
+                ) : (
+                  <Field
+                    id="placeName" label="Place name" required maxLength={120}
+                    placeholder="e.g. Block C, Greens"
+                    hint="So the rider knows what to look for."
+                    value={placeName} onChange={(e) => setPlaceName(e.target.value)}
+                    error={errors.destination_name}
+                  />
+                )}
+
+                {canPin && (
+                  <div className="mb-3">
+                    <DeliveryMap
+                      area={area}
+                      residences={residences}
+                      mode={destMode}
+                      selectedResidenceId={residence}
+                      onSelectResidence={(id) => { setResidence(id); setErrors({}); }}
+                      pin={pin}
+                      onPinChange={(p) => { setPin(p); setPinMessage(""); setErrors({}); }}
+                      onOutside={() =>
+                        setPinMessage("That spot is outside our delivery area. Please choose a place inside the dashed line.")}
+                    />
+                    <div className="small mt-2" aria-live="polite">
+                      {destMode === "pin"
+                        ? pin
+                          ? `Pin set at ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}. Drag it to adjust.`
+                          : "Click the map to drop your pin inside the dashed area."
+                        : "Tap a green marker to choose that residence."}
+                    </div>
+                    {pinMessage && <div className="text-danger small">{pinMessage}</div>}
+                    {(errors.pin || errors.latitude) && (
+                      <div className="text-danger small">{errors.pin || errors.latitude}</div>
+                    )}
+                  </div>
+                )}
 
                 <Field
-                  id="room" label="Room number" placeholder="e.g. B12" required
+                  id="room" maxLength={30}
+                  label={destMode === "residence" ? "Room number" : "Room or house number (optional)"}
+                  placeholder="e.g. B12" required={destMode === "residence"}
                   value={room} onChange={(e) => setRoom(e.target.value)}
-                  error={errors.room_number} maxLength={30}
+                  error={errors.room_number}
                 />
                 <Field
-                  id="instructions" label="Delivery instructions (optional)"
+                  id="instructions" label="Delivery instructions (optional)" maxLength={255}
                   placeholder="e.g. Call me when you are outside"
                   value={instructions} onChange={(e) => setInstructions(e.target.value)}
-                  error={errors.delivery_instructions} maxLength={255}
+                  error={errors.delivery_instructions}
                 />
               </div>
             )}
