@@ -1066,6 +1066,61 @@ input[type="password"]::-ms-clear {
   color: #475569;
 }
 
+/* M-Pesa payment panel */
+.mpesa-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.85rem;
+  background: #edf9f1;
+  border: 1px solid #ccebd7;
+  color: #14532d;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.mpesa-hint i {
+  font-size: 1.15rem;
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.mpesa-wait,
+.mpesa-notice {
+  padding: 1rem 1.1rem;
+  border-radius: 0.95rem;
+  background: #f4faf6;
+  border: 1px solid #ccebd7;
+  color: #0f172a;
+}
+
+.btn-mpesa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.25rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: #16a34a;
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.btn-mpesa:hover:not(:disabled) {
+  background: #15803d;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-mpesa:disabled {
+  background: #86efac;
+  color: #14532d;
+}
+
 .progress-steps li.is-current .step-label {
   color: var(--ce-green-900);
 }

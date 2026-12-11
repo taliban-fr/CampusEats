@@ -46,3 +46,7 @@ export const createOrder = (payload) => api.post("/orders/", payload).then((r) =
 export const getOrders = () => api.get("/orders/").then((r) => asList(r.data));
 export const getOrder = (reference) => api.get(`/orders/${reference}/`).then((r) => r.data);
 export const getDeliveryArea = () => api.get("/delivery/area/").then((r) => r.data);
+
+/* ---- Payments ---- */
+export const initiatePayment = (payload) => api.post("/payments/initiate/", payload).then((r) => r.data);
+export const getPaymentStatus = (id) => api.get(`/payments/${id}/status/`).then((r) => r.data);

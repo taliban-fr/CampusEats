@@ -5,6 +5,7 @@ import StatusBadge from "../../components/orders/StatusBadge";
 import { getOrder } from "../../services/api";
 import { formatDateTime } from "../../utils/format";
 import { formatKSh, toCents } from "../../utils/money";
+import PaymentPanel from "../../components/orders/PaymentPanel";
 
 function nextSteps(order) {
   if (order.fulfilment_type === "delivery" && order.delivery) {
@@ -14,11 +15,14 @@ function nextSteps(order) {
   return "We'll prepare it for collection at the cafeteria. Quote this number when you collect.";
 }
 
-// TEMPORARY wording for M-Pesa orders: update when payments go live (Phase 6)
 function paymentNote(order) {
-  if (order.payment_status === "paid") return "Paid. Thank you!";
+  if (order.payment_status === "paid") {
+    return order.payment?.mpesa_receipt
+      ? `Paid. M-Pesa receipt ${order.payment.mpesa_receipt}.`
+      : "Paid. Thank you!";
+  }
   if (order.payment_method === "cash") return "Pay in cash when you collect your order.";
-  return "M-Pesa payment is not switched on yet. Your order is saved as unpaid and the cafeteria will confirm payment with you.";
+  return "Waiting for your M-Pesa payment.";
 }
 
 export default function OrderDetail() {
@@ -64,6 +68,8 @@ export default function OrderDetail() {
   }
 
   const delivery = order.delivery;
+  const needsPayment =
+    order.payment_method === "mpesa" && order.payment_status !== "paid" && order.status !== "cancelled";
 
   return (
     <div className="container py-5">
@@ -94,6 +100,12 @@ export default function OrderDetail() {
 
       <div className="row g-4">
         <div className="col-lg-7">
+            {needsPayment && (
+            <section className="panel mb-4">
+              <h2 className="h5 mb-3">Pay with M-Pesa</h2>
+              <PaymentPanel order={order} onPaid={load} />
+            </section>
+          )}
           <section className="panel mb-4">
             <h2 className="h5 mb-3">Progress</h2>
             <OrderProgress status={order.status} />

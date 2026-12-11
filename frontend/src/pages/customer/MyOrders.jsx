@@ -66,7 +66,9 @@ export default function MyOrders() {
                 </div>
                 <StatusBadge status={o.status} label={o.status_display} />
               </div>
-              <p className="small text-muted my-2">{summariseItems(o.items)}</p>
+              <p className="small text-muted my-2">
+                {summariseItems(o.items)} · {o.payment_method_display}, {o.payment_status_display.toLowerCase()}
+              </p>
               <div className="d-flex justify-content-between align-items-center">
                 <strong className="price">{formatKSh(toCents(o.total))}</strong>
                 <Link to={`/orders/${o.reference}`} className="btn btn-ce-outline btn-sm px-3 fw-semibold">View order</Link>

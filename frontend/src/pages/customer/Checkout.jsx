@@ -282,10 +282,10 @@ export default function Checkout() {
               />
               {errors.payment_method && <div className="text-danger small">{errors.payment_method}</div>}
 
-              {/* TEMPORARY: remove this notice when M-Pesa is live (Phase 6) */}
               <div className="alert alert-info small mt-3 mb-0">
-                M-Pesa payment requests are being added in the next phase. For now your order is saved
-                as <strong>unpaid</strong> and the cafeteria will confirm payment with you.
+                {payment === "mpesa"
+                  ? "After you place your order, we'll ask you to confirm the M-Pesa payment on the next page."
+                  : "You'll pay in cash when you collect your order."}
               </div>
             </fieldset>
           </section>
