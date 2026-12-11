@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.menu",
     "apps.orders",
     "apps.delivery",
+    "apps.payments",
 ]
 
 MIDDLEWARE = [
@@ -150,7 +151,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticatedOrReadOnly"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "register": "10/hour", "order_create": "30/hour"},
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "register": "10/hour", "order_create": "30/hour", "payment_initiate": "20/hour"},
     
 }
 
@@ -174,3 +175,12 @@ if "test" in sys.argv:
 
 # Delivery area = box around all active residences, plus this margin (degrees, about 330 m)
 DELIVERY_AREA_MARGIN_DEG = 0.003
+
+# M-Pesa (Safaricom Daraja)
+MPESA_ENV = env("MPESA_ENV", default="sandbox")            # "sandbox" or "production"
+MPESA_CONSUMER_KEY = env("MPESA_CONSUMER_KEY", default="")
+MPESA_CONSUMER_SECRET = env("MPESA_CONSUMER_SECRET", default="")
+MPESA_SHORTCODE = env("MPESA_SHORTCODE", default="174379")
+MPESA_PASSKEY = env("MPESA_PASSKEY", default="")
+MPESA_CALLBACK_BASE_URL = env("MPESA_CALLBACK_BASE_URL", default="")
+MPESA_CALLBACK_TOKEN = env("MPESA_CALLBACK_TOKEN", default="")

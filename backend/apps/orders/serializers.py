@@ -4,6 +4,7 @@ from apps.accounts.serializers import normalize_ke_phone
 from apps.delivery.models import Delivery
 
 from .models import Order, OrderItem
+from apps.payments.serializers import PaymentSerializer
 
 
 # ---------- Input (what the browser may send: no prices, ever) ----------
@@ -56,6 +57,11 @@ class OrderSerializer(serializers.ModelSerializer):
     fulfilment_display = serializers.CharField(source="get_fulfilment_type_display", read_only=True)
     payment_method_display = serializers.CharField(source="get_payment_method_display", read_only=True)
     payment_status_display = serializers.CharField(source="get_payment_status_display", read_only=True)
+    payment = serializers.SerializerMethodField()
+
+    def get_payment(self, obj):
+        attempts = sorted(obj.payments.all(), key=lambda p: p.created_at, reverse=True)
+        return PaymentSerializer(attempts[0]).data if attempts else None
 
     class Meta:
         model = Order
@@ -65,5 +71,5 @@ class OrderSerializer(serializers.ModelSerializer):
             "payment_method", "payment_method_display",
             "payment_status", "payment_status_display",
             "contact_phone", "subtotal", "delivery_fee", "total",
-            "created_at", "items", "delivery",
+            "created_at", "items", "delivery", "payment",
         ]
