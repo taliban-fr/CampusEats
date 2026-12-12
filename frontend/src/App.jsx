@@ -14,6 +14,12 @@ import ComingSoon, { NotFound } from "./pages/public/ComingSoon";
 import Checkout from "./pages/customer/Checkout";
 import OrderDetail from "./pages/customer/OrderDetail";
 import MyOrders from "./pages/customer/MyOrders";
+import StaffLayout from "./layouts/StaffLayout";
+import StaffDashboard from "./pages/staff/Dashboard";
+import StaffOrders from "./pages/staff/Orders";
+import StaffOrderDetail from "./pages/staff/OrderDetail";
+
+const STAFF_ROLES = ["staff", "manager", "admin"];
 
 export default function App() {
   return (
@@ -38,6 +44,13 @@ export default function App() {
               </Route>
 
               <Route path="*" element={<NotFound />} />
+            </Route>
+              <Route element={<RequireAuth roles={STAFF_ROLES} />}>
+              <Route element={<StaffLayout />}>
+                <Route path="/staff" element={<StaffDashboard />} />
+                <Route path="/staff/orders" element={<StaffOrders />} />
+                <Route path="/staff/orders/:reference" element={<StaffOrderDetail />} />
+              </Route>
             </Route>
           </Routes>
         </CartProvider>

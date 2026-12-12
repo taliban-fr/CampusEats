@@ -50,3 +50,12 @@ export const getDeliveryArea = () => api.get("/delivery/area/").then((r) => r.da
 /* ---- Payments ---- */
 export const initiatePayment = (payload) => api.post("/payments/initiate/", payload).then((r) => r.data);
 export const getPaymentStatus = (id) => api.get(`/payments/${id}/status/`).then((r) => r.data);
+
+/* ---- Staff ---- */
+export const getStaffDashboard = () => api.get("/staff/dashboard/").then((r) => r.data);
+export const getStaffOrders = (params) => api.get("/staff/orders/", { params }).then((r) => r.data);
+export const getStaffOrder = (reference) => api.get(`/staff/orders/${reference}/`).then((r) => r.data);
+export const changeOrderStatus = (reference, status) =>
+  api.post(`/staff/orders/${reference}/transition/`, { status }).then((r) => r.data);
+export const markCashReceived = (reference) =>
+  api.post(`/staff/orders/${reference}/mark-paid/`).then((r) => r.data);

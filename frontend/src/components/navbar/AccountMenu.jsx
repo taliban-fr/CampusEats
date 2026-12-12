@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function AccountMenu() {
-  const { user, logout } = useAuth();
+  const { user, logout, isStaff } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const navigate = useNavigate();
@@ -41,6 +41,11 @@ export default function AccountMenu() {
             <div className="text-muted" style={{ fontSize: "0.75rem" }}>{user.email}</div>
           </li>
           <li><hr className="dropdown-divider" /></li>
+        {isStaff && (
+          <li>
+            <Link className="dropdown-item" to="/staff" onClick={() => setOpen(false)}>Staff dashboard</Link>
+          </li>
+        )}
         <li>
           <Link className="dropdown-item" to="/account/orders" onClick={() => setOpen(false)}>
            <i className="bi bi-list" /> My orders
