@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.delivery",
     "apps.payments",
+    "apps.staff"
 ]
 
 MIDDLEWARE = [
@@ -184,3 +185,6 @@ MPESA_SHORTCODE = env("MPESA_SHORTCODE", default="174379")
 MPESA_PASSKEY = env("MPESA_PASSKEY", default="")
 MPESA_CALLBACK_BASE_URL = env("MPESA_CALLBACK_BASE_URL", default="")
 MPESA_CALLBACK_TOKEN = env("MPESA_CALLBACK_TOKEN", default="")
+
+# Staff cannot confirm an unpaid M-Pesa order while this is True (set False for demos if needed)
+REQUIRE_MPESA_PAYMENT_BEFORE_CONFIRM = True

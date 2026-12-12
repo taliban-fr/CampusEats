@@ -56,7 +56,6 @@ class Order(models.Model):
     def __str__(self):
         return self.reference
 
-
 class OrderItem(models.Model):
     """One line of an order. Everything here is a snapshot taken at purchase time."""
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
@@ -71,3 +70,18 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity} x {self.name}"
+
+class OrderEvent(models.Model):
+    """A line in an order's history (who did what, and when)."""
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="events")
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    message = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.order.reference}: {self.message}"

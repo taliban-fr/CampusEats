@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.accounts.serializers import normalize_ke_phone
-from apps.orders.models import Order
+from apps.orders.models import Order, OrderEvent
 
 from . import mpesa
 from .models import Payment
@@ -166,3 +166,26 @@ def refresh_payment(payment):
             payment, status=Payment.Status.FAILED, desc="No response from M-Pesa. Please try again."
         )
     return payment
+
+@transaction.atomic
+def record_cash_payment(order, actor):
+    """Staff received cash for a cash order."""
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    if order.payment_method != Order.PaymentMethod.CASH:
+        raise ValidationError({
+            "payment": "Only cash orders can be marked as paid by staff. M-Pesa payments are confirmed by M-Pesa."
+        })
+    if order.status == Order.Status.CANCELLED:
+        raise ValidationError({"payment": "This order was cancelled."})
+    if order.payment_status == Order.PaymentStatus.PAID:
+        raise ValidationError({"payment": "This order is already paid."})
+
+    Payment.objects.create(
+        order=order, method=Payment.Method.CASH, status=Payment.Status.SUCCESS,
+        amount=order.total, completed_at=timezone.now(),
+        result_desc=f"Cash received (recorded by {actor.get_username()})",
+    )
+    order.payment_status = Order.PaymentStatus.PAID
+    order.save(update_fields=["payment_status", "updated_at"])
+    OrderEvent.objects.create(order=order, actor=actor, message=f"Cash payment of KSh {order.total} recorded")
+    return order
