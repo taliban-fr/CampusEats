@@ -20,7 +20,9 @@ class DeliveryInline(admin.StackedInline):
     model = Delivery
     extra = 0
     can_delete = False
-    readonly_fields = ("residence", "destination_name", "room_number", "instructions")
+    readonly_fields = ("residence", "destination_name", "latitude", "longitude", "room_number",
+                       "instructions", "status", "rider", "rider_name",
+                       "assigned_at", "picked_up_at", "delivered_at")
 
 
 @admin.register(Order)

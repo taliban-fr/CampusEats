@@ -6,15 +6,21 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework import viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsStaffMember
+from apps.delivery import workflow as delivery_workflow
+from apps.delivery.models import Delivery, Rider
 from apps.orders import workflow
 from apps.orders.models import Order
 from apps.payments.services import record_cash_payment
 
-from .serializers import StaffOrderDetailSerializer, StaffOrderSerializer
+from .serializers import (
+    AssignRiderSerializer, DeliveryStatusSerializer, RiderSerializer,
+    StaffOrderDetailSerializer, StaffOrderSerializer,
+)
 
 FINISHED = [Order.Status.COMPLETED, Order.Status.CANCELLED]
 
@@ -27,7 +33,7 @@ class StaffOrderViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         queryset = (
-            Order.objects.select_related("customer", "delivery")
+            Order.objects.select_related("customer", "delivery", "delivery__rider")
             .prefetch_related("items", "payments", "events")
         )
         if self.action != "list":
@@ -50,6 +56,8 @@ class StaffOrderViewSet(viewsets.ReadOnlyModelViewSet):
         for key in ("fulfilment_type", "payment_method", "payment_status"):
             if params.get(key):
                 queryset = queryset.filter(**{key: params[key]})
+        if params.get("delivery_status"):
+            queryset = queryset.filter(delivery__status=params["delivery_status"])
 
         term = params.get("q", "").strip()
         if term:
@@ -71,6 +79,12 @@ class StaffOrderViewSet(viewsets.ReadOnlyModelViewSet):
         fresh = self.get_queryset().get(pk=order.pk)
         return StaffOrderDetailSerializer(fresh, context=self.get_serializer_context()).data
 
+    def _delivery_of(self, order):
+        delivery = getattr(order, "delivery", None)
+        if delivery is None:
+            raise ValidationError({"delivery": "This is a collection order, so it has no delivery."})
+        return delivery
+
     @action(detail=True, methods=["post"])
     def transition(self, request, reference=None):
         order = self.get_object()
@@ -82,6 +96,33 @@ class StaffOrderViewSet(viewsets.ReadOnlyModelViewSet):
         order = self.get_object()
         record_cash_payment(order, request.user)
         return Response(self._fresh(order))
+
+    @action(detail=True, methods=["post"], url_path="assign-rider")
+    def assign_rider(self, request, reference=None):
+        order = self.get_object()
+        serializer = AssignRiderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        delivery_workflow.assign_rider(
+            self._delivery_of(order), serializer.validated_data["rider"], request.user
+        )
+        return Response(self._fresh(order))
+
+    @action(detail=True, methods=["post"], url_path="delivery-status")
+    def delivery_status(self, request, reference=None):
+        order = self.get_object()
+        serializer = DeliveryStatusSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        delivery_workflow.change_delivery_status(
+            self._delivery_of(order), serializer.validated_data["status"], request.user
+        )
+        return Response(self._fresh(order))
+
+
+class RiderViewSet(viewsets.ReadOnlyModelViewSet):
+    """Active riders, for the "assign a rider" dropdown."""
+    permission_classes = [IsStaffMember]
+    queryset = Rider.objects.filter(is_active=True)
+    serializer_class = RiderSerializer
 
 
 class DashboardView(APIView):
@@ -98,6 +139,10 @@ class DashboardView(APIView):
             return str(queryset.aggregate(t=Sum("total"))["t"] or Decimal("0.00"))
 
         counted = todays.exclude(status=Order.Status.CANCELLED)
+        needs_rider = Delivery.objects.filter(
+            status=Delivery.Status.AWAITING_ASSIGNMENT,
+            order__status__in=[Order.Status.CONFIRMED, Order.Status.PREPARING, Order.Status.READY],
+        ).count()
         return Response({
             "date": today.isoformat(),
             "orders_today": todays.count(),
@@ -108,4 +153,5 @@ class DashboardView(APIView):
             "queue": {s: by_status.get(s, 0) for s in ("pending", "confirmed", "preparing", "ready")},
             "awaiting_payment": live.filter(payment_method=Order.PaymentMethod.MPESA)
                                     .exclude(payment_status=Order.PaymentStatus.PAID).count(),
+            "needs_rider": needs_rider,
         })

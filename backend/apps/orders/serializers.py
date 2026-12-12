@@ -47,7 +47,8 @@ class DeliverySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Delivery
-        fields = ["destination_name", "room_number", "instructions", "latitude", "longitude", "status", "status_display"]
+        fields = ["destination_name", "room_number", "instructions", "latitude", "longitude",
+                  "rider_name", "status", "status_display"]
 
 
 class OrderSerializer(serializers.ModelSerializer):

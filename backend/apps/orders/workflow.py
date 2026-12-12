@@ -30,10 +30,13 @@ def blocked_reason(order, new_status):
         needs_payment = getattr(settings, "REQUIRE_MPESA_PAYMENT_BEFORE_CONFIRM", True)
         if needs_payment and order.payment_method == Order.PaymentMethod.MPESA and unpaid:
             return "Waiting for the customer's M-Pesa payment."
-    if new_status == "completed" and unpaid:
-        return "Record the payment first (cash received, or M-Pesa paid)."
+    if new_status == "completed":
+        if unpaid:
+            return "Record the payment first (cash received, or M-Pesa paid)."
+        delivery = getattr(order, "delivery", None)
+        if delivery is not None and delivery.status != "delivered":
+            return "Mark the delivery as delivered first."
     return ""
-
 
 def available_actions(order):
     """The buttons staff should see for this order, with a reason when one is blocked."""
