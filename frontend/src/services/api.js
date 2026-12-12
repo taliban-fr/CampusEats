@@ -1,10 +1,12 @@
 import axios from "axios";
 
+const baseURL = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/+$/, "");
+
 export const api = axios.create({
-  baseURL: "/api/v1",
+  baseURL,
   withCredentials: true,
-  xsrfCookieName: "csrftoken",     // Django's cookie name
-  xsrfHeaderName: "X-CSRFToken",   // Django's header name
+  xsrfCookieName: "csrftoken",      // Django's cookie name
+  xsrfHeaderName: "X-CSRFToken",    // Django's header name
 });
 
 /** Turn a DRF error response into one readable sentence. */
