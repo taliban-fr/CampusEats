@@ -1298,6 +1298,15 @@ input[type="password"]::-ms-clear {
   border-radius: 0.4rem; font-weight: 600;
 }
 
+.board {
+  display: grid; grid-template-columns: repeat(4, minmax(250px, 1fr)); gap: 1rem;
+  align-items: start; overflow-x: auto; padding-bottom: 0.5rem;
+}
+.board-col { padding: 0.8rem; background: var(--ce-sand-100); border-radius: 1rem; min-height: 140px; }
+.board-card {
+  margin-bottom: 0.7rem; padding: 0.85rem; background: #fff;
+  border-radius: 0.9rem; box-shadow: 0 4px 14px rgba(6, 56, 15, 0.08);
+}
 
 /* 10. REDUCED MOTION
    ------------------------------------------------------------- */

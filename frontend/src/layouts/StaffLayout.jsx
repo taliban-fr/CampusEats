@@ -4,6 +4,7 @@ import Brand from "../components/common/Brand";
 const links = [
   { to: "/staff", label: "Dashboard", icon: "bi-speedometer2", end: true },
   { to: "/staff/orders", label: "Orders", icon: "bi-receipt" },
+  { to: "/staff/deliveries", label: "Deliveries", icon: "bi-truck" },
 ];
 
 export default function StaffLayout() {

@@ -72,6 +72,9 @@ export default function StaffDashboard() {
             </div>
             <div className="col-6 col-lg-3"><Stat label="Completed" value={data.completed_today} icon="bi-check-circle" /></div>
             <div className="col-6 col-lg-3"><Stat label="Cancelled" value={data.cancelled_today} icon="bi-x-circle" /></div>
+            <div className="col-6 col-lg-3">
+              <Stat label="Need a rider" value={data.needs_rider} icon="bi-bicycle" to="/staff/deliveries" />
+            </div>
           </div>
         </>
       )}

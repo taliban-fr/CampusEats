@@ -59,3 +59,9 @@ export const changeOrderStatus = (reference, status) =>
   api.post(`/staff/orders/${reference}/transition/`, { status }).then((r) => r.data);
 export const markCashReceived = (reference) =>
   api.post(`/staff/orders/${reference}/mark-paid/`).then((r) => r.data);
+
+export const getRiders = () => api.get("/staff/riders/").then((r) => r.data);
+export const assignRider = (reference, rider) =>
+  api.post(`/staff/orders/${reference}/assign-rider/`, { rider }).then((r) => r.data);
+export const changeDeliveryStatus = (reference, status) =>
+  api.post(`/staff/orders/${reference}/delivery-status/`, { status }).then((r) => r.data);

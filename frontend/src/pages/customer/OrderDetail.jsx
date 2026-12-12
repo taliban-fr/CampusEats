@@ -151,7 +151,10 @@ export default function OrderDetail() {
                     {delivery.destination_name}
                     {delivery.room_number && `, room ${delivery.room_number}`}
                     {delivery.instructions && <div className="small text-muted">{delivery.instructions}</div>}
-                    <div className="small">Delivery status: {delivery.status_display}</div>
+                    <div className="small">Delivery status: 
+                      {delivery.status_display}
+                      {delivery.rider_name && <div className="small">Rider: {delivery.rider_name}</div>}
+                    </div>
                       {delivery.latitude && (
                       <div className="small">
                         <a

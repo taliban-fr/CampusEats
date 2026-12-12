@@ -115,7 +115,11 @@ export default function StaffOrders() {
                   <td>{o.customer_name}<div className="small text-muted">{o.contact_phone}</div></td>
                   <td>
                     {o.fulfilment_display}
-                    {o.delivery && <div className="small text-muted">{o.delivery.destination_name}</div>}
+                    {o.delivery && (
+                      <div className="small text-muted">
+                        {o.delivery.destination_name}{o.delivery.rider_name && ` · ${o.delivery.rider_name}`}
+                      </div>
+                    )}
                   </td>
                   <td className="small">{summariseItems(o.items)}</td>
                   <td className="text-end fw-semibold">{formatKSh(toCents(o.total))}</td>

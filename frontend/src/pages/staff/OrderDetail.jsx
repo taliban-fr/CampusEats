@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PaymentBadge from "../../components/orders/PaymentBadge";
 import StatusBadge from "../../components/orders/StatusBadge";
-import { changeOrderStatus, errorMessage, getStaffOrder, markCashReceived } from "../../services/api";
+import { changeOrderStatus, errorMessage, getStaffOrder, markCashReceived, getRiders } from "../../services/api";
 import { formatDateTime } from "../../utils/format";
 import { formatKSh, toCents } from "../../utils/money";
+import DeliveryControls from "../../components/staff/DeliveryControls";
 
 export default function StaffOrderDetail() {
   const { reference } = useParams();
@@ -13,6 +14,7 @@ export default function StaffOrderDetail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [riders, setRiders] = useState([]);
 
   const load = useCallback(async () => {
     try {
@@ -29,6 +31,8 @@ export default function StaffOrderDetail() {
     const timer = setInterval(load, 15000);
     return () => clearInterval(timer);
   }, [load]);
+
+  useEffect(() => { getRiders().then(setRiders).catch(() => {}); }, []);
 
   async function run(action) {
     setBusy(true);
@@ -180,7 +184,8 @@ export default function StaffOrderDetail() {
                     View on map
                   </a>
                 )}
-                <div className="small text-muted mt-2">Delivery status: {delivery.status_display}</div>
+                <hr />
+                <DeliveryControls order={order} riders={riders} onChange={setOrder} />
               </>
             ) : (
               <span>Customer collects at the cafeteria counter.</span>

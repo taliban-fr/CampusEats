@@ -18,6 +18,7 @@ import StaffLayout from "./layouts/StaffLayout";
 import StaffDashboard from "./pages/staff/Dashboard";
 import StaffOrders from "./pages/staff/Orders";
 import StaffOrderDetail from "./pages/staff/OrderDetail";
+import StaffDeliveries from "./pages/staff/Deliveries";
 
 const STAFF_ROLES = ["staff", "manager", "admin"];
 
@@ -50,6 +51,7 @@ export default function App() {
                 <Route path="/staff" element={<StaffDashboard />} />
                 <Route path="/staff/orders" element={<StaffOrders />} />
                 <Route path="/staff/orders/:reference" element={<StaffOrderDetail />} />
+                <Route path="/staff/deliveries" element={<StaffDeliveries />} />
               </Route>
             </Route>
           </Routes>
