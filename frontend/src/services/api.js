@@ -5,8 +5,23 @@ const baseURL = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/+$/,
 export const api = axios.create({
   baseURL,
   withCredentials: true,
-  xsrfCookieName: "csrftoken",      // Django's cookie name
-  xsrfHeaderName: "X-CSRFToken",    // Django's header name
+});
+
+let csrfToken = null;
+
+async function ensureCsrfToken() {
+  if (csrfToken) return csrfToken;
+  const { data } = await axios.get(`${baseURL}/auth/csrf/`, { withCredentials: true });
+  csrfToken = data.csrfToken;
+  return csrfToken;
+}
+
+api.interceptors.request.use(async (config) => {
+  const method = (config.method || "get").toUpperCase();
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    config.headers["X-CSRFToken"] = await ensureCsrfToken();
+  }
+  return config;
 });
 
 /** Turn a DRF error response into one readable sentence. */

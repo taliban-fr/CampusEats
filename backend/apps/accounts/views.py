@@ -1,4 +1,5 @@
 from django.contrib.auth import login, logout
+from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status
@@ -9,14 +10,14 @@ from rest_framework.views import APIView
 
 from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
 
-# Create your views here.
+
 @method_decorator(ensure_csrf_cookie, name="dispatch")
 class CsrfView(APIView):
-    """GET sets the csrftoken cookie. The React app calls this once on start-up."""
+    """GET sets the csrftoken cookie and returns the token for cross-origin frontends."""
     permission_classes = [AllowAny]
 
     def get(self, request):
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response({"csrfToken": get_token(request)})
 
 
 @method_decorator(csrf_protect, name="dispatch")
