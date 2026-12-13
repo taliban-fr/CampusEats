@@ -9,8 +9,8 @@ export const api = axios.create({
 
 let csrfToken = null;
 
-async function ensureCsrfToken() {
-  if (csrfToken) return csrfToken;
+async function ensureCsrfToken(forceRefresh = false) {
+  if (csrfToken && !forceRefresh) return csrfToken;
   const { data } = await axios.get(`${baseURL}/auth/csrf/`, { withCredentials: true });
   csrfToken = data.csrfToken;
   return csrfToken;
@@ -23,6 +23,31 @@ api.interceptors.request.use(async (config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => {
+    const url = response.config?.url || "";
+    if (/\/auth\/(login|register|logout)\/?$/.test(url)) {
+      csrfToken = null; // Django rotates the CSRF secret when session auth state changes
+    }
+    return response;
+  },
+  async (error) => {
+    const original = error.config;
+    const detail = error.response?.data?.detail || "";
+    if (
+      error.response?.status === 403 &&
+      /csrf/i.test(detail) &&
+      original &&
+      !original._csrfRetried
+    ) {
+      original._csrfRetried = true;
+      original.headers["X-CSRFToken"] = await ensureCsrfToken(true);
+      return api(original);
+    }
+    return Promise.reject(error);
+  }
+);
 
 /** Turn a DRF error response into one readable sentence. */
 export function errorMessage(err, fallback = "Something went wrong. Please try again.") {
