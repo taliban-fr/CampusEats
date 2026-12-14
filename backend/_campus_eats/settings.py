@@ -15,6 +15,7 @@ import sys
 
 import dj_database_url
 import environ
+import cloudinary
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -153,12 +154,20 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": env("CLOUDINARY_CLOUD_NAME", default=""),
-    "API_KEY": env("CLOUDINARY_API_KEY", default=""),
-    "API_SECRET": env("CLOUDINARY_API_SECRET", default=""),
+    "CLOUD_NAME": env("CLOUDINARY_CLOUD_NAME", default="").strip(),
+    "API_KEY": env("CLOUDINARY_API_KEY", default="").strip(),
+    "API_SECRET": env("CLOUDINARY_API_SECRET", default="").strip(),
 }
 
-USE_CLOUDINARY = bool(CLOUDINARY_STORAGE["CLOUD_NAME"])
+USE_CLOUDINARY = all(CLOUDINARY_STORAGE.values())
+
+if USE_CLOUDINARY:
+    cloudinary.config(
+        cloud_name=CLOUDINARY_STORAGE["CLOUD_NAME"],
+        api_key=CLOUDINARY_STORAGE["API_KEY"],
+        api_secret=CLOUDINARY_STORAGE["API_SECRET"],
+        secure=True,
+    )
 
 STORAGES = {
     "default": {
