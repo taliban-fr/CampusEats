@@ -243,3 +243,18 @@ MPESA_CALLBACK_TOKEN = env("MPESA_CALLBACK_TOKEN", default="")
 
 # Staff cannot confirm an unpaid M-Pesa order while this is True (set False for demos if needed)
 REQUIRE_MPESA_PAYMENT_BEFORE_CONFIRM = True
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
