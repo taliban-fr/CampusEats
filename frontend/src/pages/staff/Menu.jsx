@@ -93,7 +93,9 @@ export default function StaffMenu() {
           <p className="eyebrow mb-1">Manager</p>
           <h1 className="mb-0">Menu</h1>
         </div>
-        <Link to="/staff/menu/new" className="btn btn-ce"><i className="bi bi-plus-lg me-1" /> Add item</Link>
+        <Link to="/staff/menu/items/new" className="btn btn-ce">
+          <i className="bi bi-plus-lg me-1" /> Add item
+        </Link>
       </div>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -144,7 +146,7 @@ export default function StaffMenu() {
                   </td>
                   <td><StockBadge stock={item.stock} /></td>
                   <td className="text-end">
-                    <Link to={`/staff/menu/${item.id}`} className="btn btn-ce-outline btn-sm">Edit</Link>
+                    <Link to={`/staff/menu/items/${item.id}`} className="btn btn-ce-outline btn-sm">Edit</Link>
                   </td>
                 </tr>
               ))}
