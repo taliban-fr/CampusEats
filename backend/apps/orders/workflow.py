@@ -3,6 +3,7 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from .models import Order, OrderEvent
+from apps.inventory import services as inventory
 
 # The only moves that exist. Anything else is refused.
 TRANSITIONS = {
@@ -70,4 +71,6 @@ def change_status(order, new_status, actor):
         order=order, actor=actor,
         message=f"Status changed: {previous} to {order.get_status_display()}",
     )
+    if new_status == "cancelled":
+        inventory.restock_for_order(order, actor)
     return order

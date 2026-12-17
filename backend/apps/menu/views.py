@@ -14,7 +14,7 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
 class FoodItemViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = (
         FoodItem.objects.filter(category__is_active=True)
-        .select_related("category")
+        .select_related("category", "inventory")
         .prefetch_related(
             Prefetch("options", queryset=CustomizationOption.objects.filter(is_available=True))
         )

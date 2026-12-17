@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Q, Sum, F
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework import viewsets
@@ -16,6 +16,7 @@ from apps.delivery.models import Delivery, Rider
 from apps.orders import workflow
 from apps.orders.models import Order
 from apps.payments.services import record_cash_payment
+from apps.inventory.models import InventoryRecord
 
 from .serializers import (
     AssignRiderSerializer, DeliveryStatusSerializer, RiderSerializer,
@@ -154,4 +155,6 @@ class DashboardView(APIView):
             "awaiting_payment": live.filter(payment_method=Order.PaymentMethod.MPESA)
                                     .exclude(payment_status=Order.PaymentStatus.PAID).count(),
             "needs_rider": needs_rider,
+            "low_stock": InventoryRecord.objects.filter(
+                quantity__isnull=False, quantity__lte=F("reorder_threshold")).count(),
         })

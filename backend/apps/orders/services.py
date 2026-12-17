@@ -10,6 +10,7 @@ from apps.delivery.models import CampusResidence, Delivery
 from apps.menu.models import CustomizationOption, FoodItem
 
 from .models import Order, OrderItem
+from apps.inventory import services as inventory
 
 REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no I, O, 0 or 1: easy to read aloud
 
@@ -186,6 +187,10 @@ def _build_order(user, data):
     for order_item in order_items:
         order_item.order = order
     OrderItem.objects.bulk_create(order_items)
+    requested = {}
+    for food, _chosen, line in prepared:
+        requested[food.id] = requested.get(food.id, 0) + line["quantity"]
+    inventory.consume_stock(order, requested)       # raises if there isn't enough, cancelling the order
 
     if destination:
         Delivery.objects.create(order=order, **destination)
