@@ -4,8 +4,6 @@ import { getStaffDashboard } from "../../services/api";
 import { formatKSh, toCents } from "../../utils/money";
 import { useAuth } from "../../hooks/useAuth";
 
-const { user } = useAuth();
-
 const QUEUE = [
   ["pending", "Pending", "bi-hourglass-split"],
   ["confirmed", "Confirmed", "bi-check2-circle"],
@@ -27,6 +25,7 @@ function Stat({ label, value, icon, to, tone }) {
 }
 
 export default function StaffDashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
 
