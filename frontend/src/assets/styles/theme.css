@@ -1308,6 +1308,11 @@ input[type="password"]::-ms-clear {
   border-radius: 0.9rem; box-shadow: 0 4px 14px rgba(6, 56, 15, 0.08);
 }
 
+.thumb-sm {
+  width: 48px; height: 48px; object-fit: cover; display: block;
+  border-radius: 0.6rem; background: var(--ce-sand-100);
+}
+
 /* 10. REDUCED MOTION
    ------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {

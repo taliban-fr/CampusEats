@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getStaffDashboard } from "../../services/api";
 import { formatKSh, toCents } from "../../utils/money";
+import { useAuth } from "../../hooks/useAuth";
+
+const { user } = useAuth();
 
 const QUEUE = [
   ["pending", "Pending", "bi-hourglass-split"],
@@ -74,6 +77,10 @@ export default function StaffDashboard() {
             <div className="col-6 col-lg-3"><Stat label="Cancelled" value={data.cancelled_today} icon="bi-x-circle" /></div>
             <div className="col-6 col-lg-3">
               <Stat label="Need a rider" value={data.needs_rider} icon="bi-bicycle" to="/staff/deliveries" />
+            </div>
+            <div className="col-6 col-lg-3">
+              <Stat label="Low stock items" value={data.low_stock} icon="bi-exclamation-triangle"
+                    to={["manager", "admin"].includes(user?.role) ? "/staff/inventory" : undefined} />
             </div>
           </div>
         </>

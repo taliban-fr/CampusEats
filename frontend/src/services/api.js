@@ -107,3 +107,25 @@ export const assignRider = (reference, rider) =>
   api.post(`/staff/orders/${reference}/assign-rider/`, { rider }).then((r) => r.data);
 export const changeDeliveryStatus = (reference, status) =>
   api.post(`/staff/orders/${reference}/delivery-status/`, { status }).then((r) => r.data);
+
+/* ---- Menu and inventory management (managers) ---- */
+export const getManageCategories = () => api.get("/staff/menu/categories/").then((r) => r.data);
+export const saveCategory = (data, id) =>
+  (id ? api.patch(`/staff/menu/categories/${id}/`, data) : api.post("/staff/menu/categories/", data)).then((r) => r.data);
+export const deleteCategory = (id) => api.delete(`/staff/menu/categories/${id}/`);
+
+export const getManageItems = (params) => api.get("/staff/menu/items/", { params }).then((r) => r.data);
+export const getManageItem = (id) => api.get(`/staff/menu/items/${id}/`).then((r) => r.data);
+export const saveItem = (data, id) =>      // data can be a FormData (with a photo) or a plain object
+  (id ? api.patch(`/staff/menu/items/${id}/`, data) : api.post("/staff/menu/items/", data)).then((r) => r.data);
+export const deleteItem = (id) => api.delete(`/staff/menu/items/${id}/`);
+
+export const saveOption = (data, id) =>
+  (id ? api.patch(`/staff/menu/options/${id}/`, data) : api.post("/staff/menu/options/", data)).then((r) => r.data);
+export const deleteOption = (id) => api.delete(`/staff/menu/options/${id}/`);
+
+export const getInventory = () => api.get("/staff/inventory/").then((r) => r.data);
+export const adjustStock = (id, change, reason) =>
+  api.post(`/staff/inventory/${id}/adjust/`, { change, reason }).then((r) => r.data);
+export const configureStock = (id, data) => api.post(`/staff/inventory/${id}/configure/`, data).then((r) => r.data);
+export const getStockMovements = (id) => api.get(`/staff/inventory/${id}/movements/`).then((r) => r.data);

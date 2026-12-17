@@ -34,6 +34,9 @@ export default function FoodCard({ item }) {
         <div className="food-badges">
           {!available && <span className="badge text-bg-dark">Sold out</span>}
           {customizable && available && <span className="badge text-bg-warning">Customisable</span>}
+          {available && item.stock_left != null && (
+            <span className="badge text-bg-danger">Only {item.stock_left} left</span>
+          )}
         </div>
       </div>
 

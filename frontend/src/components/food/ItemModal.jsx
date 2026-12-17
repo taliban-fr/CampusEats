@@ -97,7 +97,7 @@ export default function ItemModal({ item, onClose }) {
 
               <div className="d-flex align-items-center justify-content-between">
                 <span className="fw-semibold">Quantity</span>
-                <QuantityStepper value={quantity} onChange={setQuantity} />
+                <QuantityStepper value={quantity} onChange={setQuantity} max={item.stock_left ?? 20} />
               </div>
             </div>
 

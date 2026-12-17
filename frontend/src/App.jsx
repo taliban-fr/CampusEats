@@ -19,6 +19,11 @@ import StaffDashboard from "./pages/staff/Dashboard";
 import StaffOrders from "./pages/staff/Orders";
 import StaffOrderDetail from "./pages/staff/OrderDetail";
 import StaffDeliveries from "./pages/staff/Deliveries";
+import StaffMenu from "./pages/staff/Menu";
+import StaffMenuItemForm from "./pages/staff/MenuItemForm";
+import StaffInventory from "./pages/staff/Inventory";
+
+const MANAGER_ROLES = ["manager", "admin"];
 
 const STAFF_ROLES = ["staff", "manager", "admin"];
 
@@ -52,6 +57,12 @@ export default function App() {
                 <Route path="/staff/orders" element={<StaffOrders />} />
                 <Route path="/staff/orders/:reference" element={<StaffOrderDetail />} />
                 <Route path="/staff/deliveries" element={<StaffDeliveries />} />
+                <Route element={<RequireAuth roles={MANAGER_ROLES} />}>
+                  <Route path="/staff/menu" element={<StaffMenu />} />
+                  <Route path="/staff/menu/items/new" element={<StaffMenuItemForm />} />
+                  <Route path="/staff/menu/items/:id" element={<StaffMenuItemForm />} />
+                  <Route path="/staff/inventory" element={<StaffInventory />} />
+                </Route>
               </Route>
             </Route>
           </Routes>
